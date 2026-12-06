@@ -16,13 +16,13 @@ Paths:
 
 ## One-time setup
 
-1. Open the Supabase SQL editor.
-2. Run `supabase/migrations/0003_awards.sql`.
-3. Put `voters.json` in the `data/` folder.
-4. Run `pnpm run awards:seed-voters`.
-5. Open the generated file `supabase/seed/awards_voters.local.sql`.
-6. Run that file in the Supabase SQL editor.
-7. Do not commit `data/voters.json`. Do not commit the generated SQL file.
+1. Do not commit `data/voters.json`. Do not commit the generated SQL file. Both files are git-ignored.
+2. Open the Supabase SQL editor.
+3. Run `supabase/migrations/0003_awards.sql`.
+4. Put `voters.json` in the `data/` folder.
+5. Run `pnpm run awards:seed-voters`.
+6. Open the generated file `supabase/seed/awards_voters.local.sql`.
+7. Run that file in the Supabase SQL editor.
 8. Make sure `SUPABASE_SERVICE_ROLE_KEY` is in the `.env` file on the server.
 
 ## Change the voter list
@@ -32,7 +32,7 @@ Paths:
 3. Run `pnpm run awards:seed-voters`.
 4. Run the generated SQL file in the Supabase SQL editor.
 
-The seed adds and updates voters. It never deletes voters.
+The seed adds and updates voters. It never deletes voters. It does not change existing votes.
 
 To remove a voter, delete the row in the `awards_voters` table in Supabase. This also deletes the votes of that voter.
 
@@ -84,26 +84,32 @@ Use UTF-8 for the file.
 
 ## Voting window and server rules
 
-The server checks every vote. It uses its own clock. A vote is rejected in these cases:
+The server checks every vote. It uses its own clock. The server rejects a vote when one of these rules fails:
 
-- The user is not signed in.
-- The Discord ID is not in `awards_voters`.
-- The voting window has not started.
-- The voting window has ended.
-- The category is disabled or its status is not `open`.
-- The nominee is not in the category.
-- The voter is the nominee or an author of the nominee.
+1. The user is logged in.
+2. The Discord ID of the user is in `awards_voters`.
+3. The server clock is inside the voting window. The window is `2026-12-07T00:00:00+02:00` to `2026-12-14T23:59:59+02:00`. It comes from `voting.opens` and `voting.closes` in `data/shortlist.json`.
+4. The category exists, its `status` is `"open"`, and it is not `disabled`.
+5. The nominee id is in that category.
+6. The vote is not a self-vote. The server compares the `minecraft_name` of the voter with the `authors` of the nominee. In player categories, it also compares it with the nominee `name`. The comparison is not case-sensitive.
+7. The voter has one vote for each category. A new vote replaces the old vote.
 
-The window comes from `voting.opens` and `voting.closes` in `data/shortlist.json`. The `status` field of a category can close a category early.
+To clear a vote, the server applies rules 1 to 4.
 
 ## Results
 
-Admin and moderator users open `/awards/results`. The page shows the votes for each category and the number of voters who voted.
+Admin and moderator users open `/awards/results`. The page shows the votes for each category and the number of distinct voters who have voted.
 
-You can also query the `awards_results` view in the Supabase SQL editor.
+You can also query the `awards_results` view. Only the service role can read this view. Use the Supabase dashboard or the SQL editor. The anon key cannot read it.
 
 The results page needs `SUPABASE_SERVICE_ROLE_KEY`. Without it, the page shows an error message.
 
 ## Local testing
 
-Add `?now=<date>` to the `/awards` URL. This works only in development. It changes only the UI. The server always uses its own clock, so the server can still reject a vote.
+Add `?now=<date>` to the URL to preview the page at another time. The date is an ISO date with an offset. Write the `+` as `%2B`. Example: `/awards?now=2026-12-10T12:00:00%2B02:00`.
+
+This works only when `NODE_ENV` is not `production`. This is the case in `pnpm run dev`.
+
+This also works on the home page (`/`). The `AwardsBanner` reads the same parameter.
+
+The parameter changes only the UI. The server always uses its own clock. The server still rejects votes outside the real voting window.
