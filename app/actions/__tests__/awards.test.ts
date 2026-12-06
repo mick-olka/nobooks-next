@@ -159,4 +159,23 @@ describe("getMyVotesAction", () => {
 		expect(await getMyVotesAction()).toEqual({});
 		expect(getVotesFor).not.toHaveBeenCalled();
 	});
+
+	it("returns no votes for a user who is not in awards_voters", async () => {
+		vi.mocked(findVoter).mockResolvedValue(null);
+		expect(await getMyVotesAction()).toEqual({});
+		expect(getVotesFor).not.toHaveBeenCalled();
+	});
+
+	it("rejects when the voter lookup fails", async () => {
+		vi.mocked(getAwardsViewer).mockResolvedValue({ ...viewer, voter: null });
+		vi.mocked(findVoter).mockRejectedValue(new Error("db down"));
+		await expect(getMyVotesAction()).rejects.toThrow("db down");
+		expect(getVotesFor).not.toHaveBeenCalled();
+	});
+
+	it("returns the votes of a voter", async () => {
+		vi.mocked(getVotesFor).mockResolvedValue({ [CATEGORY]: NOMINEE });
+		expect(await getMyVotesAction()).toEqual({ [CATEGORY]: NOMINEE });
+		expect(getVotesFor).toHaveBeenCalledWith(client, DISCORD_ID);
+	});
 });

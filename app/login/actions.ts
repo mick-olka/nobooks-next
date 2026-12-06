@@ -26,7 +26,11 @@ async function discordAuthUrl(): Promise<string | null> {
 	return data?.url ?? null;
 }
 
+const AUTH_NEXT_COOKIE = "auth_next";
+
 export const signInWithDiscord = async () => {
+	// A stale return path from an abandoned /awards login must not apply here.
+	(await cookies()).delete(AUTH_NEXT_COOKIE);
 	const url = await discordAuthUrl();
 	if (url) redirect(url);
 };
@@ -40,7 +44,7 @@ export const signInWithDiscordTo = async (
 	next: string,
 ): Promise<string | null> => {
 	const cookieStore = await cookies();
-	cookieStore.set("auth_next", safeNextPath(next, "/profile"), {
+	cookieStore.set(AUTH_NEXT_COOKIE, safeNextPath(next, "/profile"), {
 		httpOnly: true,
 		sameSite: "lax",
 		secure: process.env.NODE_ENV === "production",

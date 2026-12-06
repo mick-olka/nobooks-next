@@ -65,11 +65,17 @@ export async function getAwardsUserAction(): Promise<AwardsUser | null> {
 	return (await getAwardsViewer())?.user ?? null;
 }
 
+/**
+ * `{}` when signed out, without a Discord ID, without a service client or not a voter.
+ * A failed voter or votes lookup throws, so the UI can show its own error.
+ */
 export async function getMyVotesAction(): Promise<MyVotes> {
 	const viewer = await getAwardsViewer();
-	if (!viewer?.discordId || !viewer.voter) return {};
+	if (!viewer?.discordId) return {};
 	const client = createServiceClient();
 	if (!client) return {};
+	const voter = await findVoter(client, viewer.discordId);
+	if (!voter) return {};
 	return getVotesFor(client, viewer.discordId);
 }
 

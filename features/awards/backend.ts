@@ -37,9 +37,13 @@ export const backend: AwardsBackend = {
 		return getAwardsUserAction();
 	},
 	requestLogin() {
-		void signInWithDiscordTo("/awards").then((url) => {
-			window.location.href = url ?? "/login";
-		});
+		void signInWithDiscordTo("/awards")
+			.then((url) => {
+				window.location.href = url ?? "/login";
+			})
+			.catch(() => {
+				window.location.href = "/login";
+			});
 	},
 	getMyVotes() {
 		return getMyVotesAction();
