@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getAwardsViewer } from "@/app/lib/awards/session";
 import AwardsPage from "@/features/awards/AwardsPage";
 
 export const metadata: Metadata = {
@@ -6,18 +7,8 @@ export const metadata: Metadata = {
 	description: "Голосування за найкращі будівлі та гравців сервера no boobs",
 };
 
-/**
- * /awards
- *
- * INTEGRATION: if the session is available on the server, resolve it here and pass it in,
- * so the page renders logged-in on first paint:
- *
- *   const session = await auth();
- *   const user = session ? { id: session.user.id, name: session.user.name } : null;
- *   return <AwardsPage initialUser={user} />;
- *
- * Without `initialUser` the page asks `backend.getCurrentUser()` on the client.
- */
-export default function Page() {
-	return <AwardsPage />;
+/** /awards. The session is resolved on the server, so the first paint is already logged in. */
+export default async function Page() {
+	const viewer = await getAwardsViewer();
+	return <AwardsPage initialUser={viewer?.user ?? null} />;
 }

@@ -1,7 +1,15 @@
 /**
  * The UI talks to the server only through this file (`AwardsBackend`).
- * The real implementation calls the Server Actions in `app/actions/awards.ts`.
+ * The implementation calls the Server Actions in `app/actions/awards.ts`
+ * and `app/login/actions.ts`.
  */
+import {
+	castVoteAction,
+	clearVoteAction,
+	getAwardsUserAction,
+	getMyVotesAction,
+} from "@/app/actions/awards";
+import { signInWithDiscordTo } from "@/app/login/actions";
 import type { AwardsUser, MyVotes } from "./types";
 
 export interface AwardsBackend {
@@ -24,20 +32,24 @@ export interface AwardsBackend {
 	clearVote(categoryId: string): Promise<void>;
 }
 
-const NOT_CONNECTED = "Голосування ще не підключене";
-
 export const backend: AwardsBackend = {
-	async getCurrentUser() {
-		return null;
+	getCurrentUser() {
+		return getAwardsUserAction();
 	},
-	requestLogin() {},
-	async getMyVotes() {
-		return {};
+	requestLogin() {
+		void signInWithDiscordTo("/awards").then((url) => {
+			window.location.href = url ?? "/login";
+		});
 	},
-	async castVote() {
-		throw new Error(NOT_CONNECTED);
+	getMyVotes() {
+		return getMyVotesAction();
 	},
-	async clearVote() {
-		throw new Error(NOT_CONNECTED);
+	async castVote(categoryId, nomineeId) {
+		const result = await castVoteAction(categoryId, nomineeId);
+		if (!result.ok) throw new Error(result.error);
+	},
+	async clearVote(categoryId) {
+		const result = await clearVoteAction(categoryId);
+		if (!result.ok) throw new Error(result.error);
 	},
 };
