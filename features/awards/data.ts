@@ -29,7 +29,7 @@ export const GROUPS: Record<
  * data/shortlist.json and for votes — don't rename them.
  *
  * Nominees, status and the `disabled` toggle come from data/shortlist.json — edit that file,
- * not this one. See DATA-FORMAT.md.
+ * not this one. See docs/awards.md.
  */
 const CATEGORY_DEFS: Omit<Category, "status" | "nominees" | "disabled">[] = [
 	// ── Будівлі ──────────────────────────────────────────────

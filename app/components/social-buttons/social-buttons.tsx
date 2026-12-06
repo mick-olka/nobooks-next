@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AwardsBanner from "@/features/awards/AwardsBanner";
 import { DiscordIcon } from "../icons/discord";
 import { TelegramIcon } from "../icons/telegram";
 
@@ -37,6 +38,7 @@ export const SocialButtons = () => {
 					</button>
 				</Link>
 			</div>
+			<AwardsBanner />
 		</div>
 	);
 };
