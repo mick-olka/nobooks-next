@@ -1,6 +1,6 @@
 // Validates data/shortlist.json and data/voters.json.
-// Usage: npm run check-data            (checks the real files)
-//        npm run check-data -- examples (checks the *.example.json files)
+// Usage: pnpm run check-data              (checks the real files)
+//        pnpm run check-data -- examples  (checks the *.example.json files)
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,9 @@ const root = path.join(
 	"..",
 	"data",
 );
-const suffix = process.argv[2] === "examples" ? ".example.json" : ".json";
+const suffix = process.argv.slice(2).includes("examples")
+	? ".example.json"
+	: ".json";
 
 const CATEGORY_IDS = [
 	"building-of-the-year",

@@ -54,10 +54,10 @@ export interface Category {
 }
 
 export interface AwardsUser {
-	/** Discord user ID — matched against data/voters.json */
+	/** Discord user ID. The server checks it against the Supabase table awards_voters. */
 	id: string;
 	name: string;
-	/** Optional Minecraft nickname from session; otherwise resolved from data/voters.json or `name`. */
+	/** Minecraft nickname, supplied by the server from awards_voters (fallback: `name`). */
 	minecraftName?: string;
 	avatarUrl?: string;
 }

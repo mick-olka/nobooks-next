@@ -48,7 +48,6 @@ function MediaView({
 			/>
 		);
 	}
-	// eslint-disable-next-line @next/next/no-img-element
 	return (
 		<img
 			src={item.url}
@@ -64,7 +63,6 @@ function Thumb({ item }: { item: Media }) {
 	return (
 		<>
 			{src ? (
-				// eslint-disable-next-line @next/next/no-img-element
 				<img
 					src={src}
 					alt=""
@@ -96,7 +94,6 @@ function HeadImg({ local, fallback }: { local: string; fallback: string }) {
 		if (img?.complete && img.naturalWidth === 0) setSrc(fallback);
 	}, [fallback]);
 	return (
-		// eslint-disable-next-line @next/next/no-img-element
 		<img
 			ref={ref}
 			src={src}
