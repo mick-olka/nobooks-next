@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "categories": {
+    "building-of-the-year": {
+      "status": "open",
+      "disabled": false,
+      "nominees": [
+        {
+          "id": "sobor-svyatogo-bloku",
+          "name": "Собор Святого Блоку",
+          "authors": ["Steve", "Alex"],
+          "coords": "120 / 84 / -340",
+          "description": "Найвищий собор на сервері.",
+          "image": "https://example.com/screens/sobor.png"
+        },
+        {
+          "id": "nebesna-tsytadel",
+          "name": "Небесна цитадель",
+          "authors": ["skyking"],
+          "coords": "-450 / 230 / 880"
+        }
+      ]
+    },
+    "best-landscape": {
+      "status": "upcoming",
+      "disabled": true,
+      "nominees": []
+    },
+    "dumbest-death": {
+      "status": "open",
+      "disabled": false,
+      "nominees": [
+        { "id": "herobrine", "name": "Herobrine", "description": "Впав у лаву з тотемом в руці" },
+        { "id": "dream", "name": "Dream", "description": "Задихнувся у власному гравійному стовпі" }
+      ]
+    }
+  }
+}

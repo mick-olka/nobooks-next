@@ -1,0 +1,695 @@
+{
+ "version": 1,
+ "voting": {
+  "opens": "2026-12-07T00:00:00+02:00",
+  "closes": "2026-12-14T23:59:59+02:00"
+ },
+ "categories": {
+  "building-of-the-year": {
+   "status": "open",
+   "disabled": false,
+   "nominees": [
+    {
+     "id": "sadyba-z-godynnykom",
+     "name": "Садиба з годинниковою вежею",
+     "authors": [
+      "Winchester269",
+      "Liquidator_123"
+     ],
+     "coords": "-2992 / 623",
+     "description": "Величезна садиба з годинниковою вежею",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/sadyba-z-godynnykom-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/sadyba-z-godynnykom-2.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/sadyba-z-godynnykom-3.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/sadyba-z-godynnykom-4.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/sadyba-z-godynnykom-5.jpg"
+     ]
+    },
+    {
+     "id": "vysotky-odeska-oblast",
+     "name": "Висотки «Одеська область»",
+     "authors": [
+      "Chaymuray"
+     ],
+     "coords": "868 / 2171",
+     "description": "Висотки, кафе всередині, напис «Одеська область»",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/vysotky-odeska-oblast-1.jpg"
+     ]
+    },
+    {
+     "id": "viyskovyy-korabel",
+     "name": "Військовий корабель",
+     "authors": [
+      "Winchester269"
+     ],
+     "coords": "-3014 / 410",
+     "description": "Фрегат у морі",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/viyskovyy-korabel-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/viyskovyy-korabel-2.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/viyskovyy-korabel-3.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/viyskovyy-korabel-4.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/viyskovyy-korabel-5.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/viyskovyy-korabel-6.jpg"
+     ]
+    },
+    {
+     "id": "kaplytsya-lilil01",
+     "name": "Кам'яна вежа й каплиця",
+     "authors": [
+      "lilil01_4"
+     ],
+     "coords": "-2850 / 808",
+     "description": "Вежа й каплиця серед сакури",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/kaplytsya-lilil01-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/kaplytsya-lilil01-2.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/kaplytsya-lilil01-3.jpg"
+     ]
+    }
+   ]
+  },
+  "best-city": {
+   "status": "open",
+   "disabled": false,
+   "nominees": [
+    {
+     "id": "spawn-nova-era",
+     "name": "Спавн «Нової ери»",
+     "authors": [
+      "ILoveMyFroggy",
+      "Artemus_1",
+      "Clone6896"
+     ],
+     "coords": "-1585 / 997",
+     "description": "Центр «Нової ери»: цегляний будинок у стилі модерну, ротонда з гірляндами, плаваюча платформа-гриб на ланцюгах, будинки навколо площі",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/spawn-nova-era-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/spawn-nova-era-2.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/spawn-nova-era-3.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/spawn-nova-era-4.jpg"
+     ]
+    },
+    {
+     "id": "ping-arrow",
+     "name": "Ping-arrow",
+     "authors": [
+      "Shurachmur",
+      "enwoody"
+     ],
+     "coords": "-3403 / -847",
+     "description": "Нове місто 6 сезону: кілька будівель, ландшафт і дороги",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/ping-arrow-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/ping-arrow-2.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/ping-arrow-3.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/ping-arrow-4.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/ping-arrow-5.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/ping-arrow-6.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/ping-arrow-7.jpg"
+     ]
+    },
+    {
+     "id": "troya",
+     "name": "Троя",
+     "authors": [
+      "Anfox",
+      "Chaymuray",
+      "FixNot2906"
+     ],
+     "coords": "1194 / 2367",
+     "description": "Місто 6 сезону на рівному плато біля рівня моря. На його місці була скеляста гора, яку повністю прибрали (реконструкція за сідом сезону 6; підтверджено жителем Трої, оригінального скріншота не збереглось). Стіни й арена з трибунами, багатоповерхові будинки, ферми, статуя кота і корабель",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/troya-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/troya-2.jpg"
+     ]
+    },
+    {
+     "id": "mala-hapka",
+     "name": "Мала Хапка",
+     "authors": [
+      "Serpenika",
+      "Ensurer"
+     ],
+     "coords": "1329 / 1952",
+     "description": "Місто-гора з терасами, чорною каплицею-шпилем і баштами, відкритим склепінням і багатоповерховою баштою",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/mala-hapka-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/mala-hapka-2.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/mala-hapka-3.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/mala-hapka-4.jpg"
+     ]
+    },
+    {
+     "id": "armadildo",
+     "name": "Armadildo",
+     "authors": [
+      "Winchester269",
+      "Liquidator_123",
+      "lilil01_4",
+      "IvankoPDiddy",
+      "Terminator",
+      "Otec_Allaha",
+      "marvel_red",
+      "edwa",
+      "BDSMfather",
+      "bibigon",
+      "ForestSpeyer"
+     ],
+     "coords": "-3102 / 587",
+     "description": "Місто з вивіскою «Armadildo, home of Umbrella», садиби, сакурові гаї, ферми, кораблі та вежі",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/armadildo-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/armadildo-2.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/armadildo-3.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/armadildo-4.jpg"
+     ]
+    }
+   ]
+  },
+  "best-house": {
+   "status": "open",
+   "disabled": false,
+   "nominees": [
+    {
+     "id": "baza-tussikk",
+     "name": "База tussikk",
+     "authors": [
+      "tussikk"
+     ],
+     "coords": "-2702 / -381",
+     "description": "Велика дерев'яна зала-«дерево»",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/baza-tussikk-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/baza-tussikk-3.jpg"
+     ]
+    },
+    {
+     "id": "sakurovi-budynky",
+     "name": "Сакуровий будиночок",
+     "authors": [
+      "lilil01_4"
+     ],
+     "coords": "-2900 / 777",
+     "description": "Рожевий будиночок з інтер'єрами",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/sakurovi-budynky-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/sakurovi-budynky-2.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/sakurovi-budynky-3.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/sakurovi-budynky-4.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/sakurovi-budynky-5.jpg"
+     ]
+    },
+    {
+     "id": "bila-sadyba",
+     "name": "Біла садиба на схилі",
+     "authors": [
+      "Winchester269"
+     ],
+     "coords": "-2960 / 800",
+     "description": "Біла садиба на схилі",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/bila-sadyba-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/bila-sadyba-2.jpg"
+     ]
+    },
+    {
+     "id": "budynok-marvel-red",
+     "name": "Будинок marvel_red",
+     "authors": [
+      "marvel_red"
+     ],
+     "coords": "-2840 / 870",
+     "description": "Будиночок з рожево-чорними стінами",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/budynok-marvel-red-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/budynok-marvel-red-2.jpg"
+     ]
+    }
+   ]
+  },
+  "technical-genius": {
+   "status": "open",
+   "disabled": false,
+   "nominees": [
+    {
+     "id": "muzychna-shkatulka",
+     "name": "Музична шкатулка (жорсткий диск на 9 байт)",
+     "description": "Редстоун-пристрій у білому кубі: нотні блоки, мідні лампи, мішені й поршні — працює як музична шкатулка або мікро-диск на 9 байт",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/muzychna-shkatulka-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/muzychna-shkatulka-2.jpg"
+     ],
+     "coords": "1100 / 2157",
+     "authors": [
+      "Marseille2666"
+     ]
+    },
+    {
+     "id": "pidzemnyy-sklad-park",
+     "name": "Підземний склад і парк (автосортування)",
+     "description": "Підземний склад з рядами скринь і зовнішній парк-основне приміщення. Автосортувальна система вдвічі швидша за базову: замість вагонеток водяний потік і лійки подвійної швидкості. Ще в процесі",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/pidzemnyy-sklad-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/pidzemnyy-sklad-2.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/pidzemnyy-sklad-3.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/pidzemnyy-sklad-4.jpg"
+     ],
+     "coords": "-1089 / 2854",
+     "authors": [
+      "Artemus_1"
+     ]
+    }
+   ]
+  },
+  "best-infrastructure": {
+   "status": "upcoming",
+   "disabled": true,
+   "nominees": []
+  },
+  "best-landscape": {
+   "status": "open",
+   "disabled": false,
+   "nominees": [
+    {
+     "id": "lis-pinh-erou",
+     "name": "Мохнатий ліс Пінг-Ероу",
+     "authors": [
+      "Shurachmur"
+     ],
+     "coords": "-3388 / -875",
+     "description": "Лісова стежка з мохом, яр з кам'яними стінами і дерев'яний міст над ставком",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/lis-pinh-erou-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/lis-pinh-erou-2.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/lis-pinh-erou-3.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/lis-pinh-erou-4.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/lis-pinh-erou-5.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/lis-pinh-erou-6.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/lis-pinh-erou-7.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/lis-pinh-erou-8.jpg"
+     ]
+    },
+    {
+     "id": "troya-terraforming",
+     "name": "Троя: терраформінг на місці гори",
+     "description": "Мешканці Трої повністю прибрали скелясту гору на місці міста й вирівняли землю під плато біля рівня моря (реконструкція за сідом сезону 6; підтверджено жителем Трої, оригінального скріншота не збереглось)",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/troya-terraforming-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/troya-terraforming-2.jpg"
+     ],
+     "coords": "1194 / 2367",
+     "authors": [
+      "Anfox",
+      "Chaymuray",
+      "FixNot2906"
+     ]
+    }
+   ]
+  },
+  "weirdest-building": {
+   "status": "open",
+   "disabled": false,
+   "nominees": [
+    {
+     "id": "kit-z-chervonyh-blokiv",
+     "name": "Кіт із червоних блоків",
+     "authors": [
+      "Marseille2666"
+     ],
+     "coords": "1113 / 2135",
+     "description": "Статуя кота із зеленими очима",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/kit-z-chervonyh-blokiv-1.jpg"
+     ]
+    },
+    {
+     "id": "korabel-ikea",
+     "name": "Корабель «IKEA»",
+     "authors": [
+      "FixNot2906"
+     ],
+     "coords": "1156 / 1981",
+     "description": "Синій корабель з написом IKEA",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/korabel-ikea-1.jpg"
+     ]
+    }
+   ]
+  },
+  "player-of-the-year": {
+   "status": "open",
+   "disabled": false,
+   "nominees": [
+    {
+     "id": "liquidator-123",
+     "name": "Liquidator_123",
+     "description": "Пролетів і пройшов 2 326 км, вбив 27,9 тис. мобів",
+     "stats": {
+      "hours": 283,
+      "mined": 94000,
+      "placed": 60000
+     }
+    },
+    {
+     "id": "winchester269",
+     "name": "Winchester269",
+     "description": "Місто Armadildo і садиба з годинником",
+     "stats": {
+      "hours": 232,
+      "mined": 98000,
+      "placed": 122000
+     }
+    },
+    {
+     "id": "enwoody",
+     "name": "enwoody",
+     "description": "Будує Ping-arrow",
+     "stats": {
+      "hours": 221,
+      "mined": 118000,
+      "placed": 54000
+     }
+    },
+    {
+     "id": "chaymuray",
+     "name": "Chaymuray",
+     "description": "Троя і висотки «Одеська область»",
+     "stats": {
+      "hours": 220,
+      "mined": 50000,
+      "placed": 68000
+     }
+    },
+    {
+     "id": "anfox",
+     "name": "Anfox",
+     "description": "Троя",
+     "stats": {
+      "hours": 183,
+      "mined": 133000,
+      "placed": 86000
+     }
+    },
+    {
+     "id": "shurachmur",
+     "name": "Shurachmur",
+     "description": "Будує Ping-arrow",
+     "stats": {
+      "hours": 166,
+      "mined": 72000,
+      "placed": 50000
+     }
+    },
+    {
+     "id": "ensurer",
+     "name": "Ensurer",
+     "description": "Лише 4 смерті за 128 годин",
+     "stats": {
+      "hours": 128,
+      "mined": 134000,
+      "placed": 93000
+     }
+    }
+   ]
+  },
+  "rookie-of-the-year": {
+   "status": "open",
+   "disabled": false,
+   "nominees": [
+    {
+     "id": "liquidator-123-rookie",
+     "name": "Liquidator_123",
+     "stats": {
+      "hours": 283,
+      "mined": 94000,
+      "placed": 60000
+     }
+    },
+    {
+     "id": "otec-allaha-rookie",
+     "name": "Otec_Allaha",
+     "stats": {
+      "hours": 51,
+      "mined": 18000,
+      "placed": 13000
+     }
+    },
+    {
+     "id": "molli-22-rookie",
+     "name": "molli_22",
+     "stats": {
+      "hours": 41,
+      "mined": 16000,
+      "placed": 17000
+     }
+    },
+    {
+     "id": "iqora-rookie",
+     "name": "iqora",
+     "stats": {
+      "hours": 35,
+      "mined": 22000,
+      "placed": 7000
+     }
+    },
+    {
+     "id": "qyotto-rookie",
+     "name": "qyotto",
+     "stats": {
+      "hours": 30,
+      "mined": 39000,
+      "placed": 22000
+     }
+    },
+    {
+     "id": "murmi2k-rookie",
+     "name": "murmi2k",
+     "stats": {
+      "hours": 23,
+      "mined": 8000,
+      "placed": 3000
+     }
+    },
+    {
+     "id": "terminator-rookie",
+     "name": "Terminator",
+     "stats": {
+      "hours": 22,
+      "mined": 9000,
+      "placed": 6000
+     }
+    }
+   ]
+  },
+  "kindest-soul": {
+   "status": "upcoming",
+   "disabled": true,
+   "nominees": []
+  },
+  "dumbest-death": {
+   "status": "open",
+   "disabled": false,
+   "nominees": [
+    {
+     "id": "enwoody",
+     "name": "enwoody",
+     "videos": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/enwoody-2.mp4"
+     ],
+     "description": "26.01: під час зйомки відео домовились бити «до першого тотема», але Globus_Aboba добив до кінця. За словами enwoody, він втратив 400 рівнів"
+    },
+    {
+     "id": "ilovemyfroggy-lava",
+     "name": "ILoveMyFroggy",
+     "description": "24.10, у день відкриття «Нової ери» стрибнув у лавову яму прямо перед власним будинком. Втратив елітри, тризуб і майже весь інвентар, а за словами самого адміна, ще й близько 300 рівнів досвіду",
+     "images": [
+      "/nominees/ilovemyfroggy-lava-1.webp",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/ilovemyfroggy-lava-1.jpg"
+     ]
+    },
+    {
+     "id": "rebeccachambers-lightning",
+     "name": "RebeccaChambers",
+     "description": "Твінк-акаунт (створений Liquidator_123 і Winchester269 для мему про Umbrella з Resident Evil). 01.08 о 16:40 біля спавна в неї влучила блискавка. Єдина смерть від блискавки за весь 2026 рік, і це її єдина смерть у журналі",
+     "images": [
+      "/nominees/rebeccachambers-lightning-1.webp"
+     ],
+     "authors": [
+      "Liquidator_123",
+      "Winchester269"
+     ]
+    },
+    {
+     "id": "molli-22-hunger",
+     "name": "molli_22",
+     "description": "Єдина смерть року від голоду (29.08), а ще раніше, 15.08, згорів у багатті. Усього за рік 23 смерті: 6 від падіння і 6 від мобів",
+     "images": [
+      "/nominees/molli-22-hunger-1.webp"
+     ]
+    },
+    {
+     "id": "winchester269-elytra",
+     "name": "Winchester269",
+     "description": "Влітав у стіни на елітрах 5 разів за 2026 рік (липень–серпень). Усього 40 смертей: 9 від падіння, 7 від мобів, 5 з них об стіну на елітрах",
+     "images": [
+      "/nominees/winchester269-elytra-1.webp"
+     ]
+    },
+    {
+     "id": "chuwick-warden",
+     "name": "chuwick",
+     "description": "23.01 двічі за 4 хвилини помер від звукового удару вардена. Усього 50 смертей у журналі: 18 від мобів, 10 разів потонув, 6 від стріл скелетів, 4 від гарячої підлоги. Найкоротша пауза між двома смертями 8 секунд",
+     "images": [
+      "/nominees/chuwick-warden-1.webp"
+     ]
+    },
+    {
+     "id": "cucumber8071-cactus",
+     "name": "Cucumber8071",
+     "description": "31.01 двічі за 8 хвилин загинув від кактуса або ягід. Усього 29 смертей, найчастіше тонув (11 разів)",
+     "images": [
+      "/nominees/cucumber8071-cactus-1.webp"
+     ]
+    },
+    {
+     "id": "danons-poison",
+     "name": "Danons_",
+     "description": "06.08 помер від отрути. З усього року це одна з рідкісних таких смертей. Усього 8 смертей: 4 від мобів, 2 в лаві, 1 від стріли",
+     "images": [
+      "/nominees/danons-poison-1.webp"
+     ]
+    },
+    {
+     "id": "anfox-284",
+     "name": "Anfox",
+     "description": "Найбільше смертей у 6 сезоні, 284 за 183 години. Серед них 24 рази потонув, 23 рази вбив зомбі, 20 разів скелет. У журналі останніх 50 смертей 19 від мобів і 18 від падіння",
+     "images": [
+      "/nominees/anfox-284-1.webp"
+     ]
+    },
+    {
+     "id": "murmi2k-3-4-per-hour",
+     "name": "murmi2k",
+     "description": "78 смертей за 22,6 години, у середньому помирав кожні 17 хвилин (3,45 смерті за годину). З останніх 50 у журналі 36 від мобів і 7 разів потонув. Найкоротша пауза між двома смертями 11 секунд",
+     "images": [
+      "/nominees/murmi2k-3-4-per-hour-1.webp"
+     ]
+    }
+   ]
+  },
+  "meme-of-the-year": {
+   "status": "open",
+   "disabled": false,
+   "nominees": [
+    {
+     "id": "meme-shurachmur-bot",
+     "name": "Повідомлення від акаунта Shurachmur",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/meme-shurachmur-bot-1.jpg"
+     ],
+     "description": "типове звернення до адміна"
+    },
+    {
+     "id": "meme-mini-paladin",
+     "name": "«Жахливий секрет міні-паладіна»",
+     "description": "а ви думали в но бубс немає лору",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/meme-mini-paladin-1.jpg"
+     ]
+    },
+    {
+     "id": "meme-popushchena",
+     "name": "«шурачмур попущена просто»",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/meme-popushchena-1.jpg"
+     ],
+     "description": "хоч хтось себе адекватно оцінює"
+    },
+    {
+     "id": "meme-video-island",
+     "name": "Відео з острова Епштейна",
+     "videos": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/meme-video-island-2.mp4"
+     ],
+     "description": "Globus_Aboba та enwoody ███████ на острові ██ █████████ ████. ██████ █████ ███ ████████"
+    },
+    {
+     "id": "meme-ty-hraesh",
+     "name": "«Чи ти граєш на но бубс, бо ти…»",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/meme-ty-hraesh-1.jpg",
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/meme-ty-hraesh-2.jpg"
+     ],
+     "description": "питання, на яке ніхто з вас не відповість 💔"
+    },
+    {
+     "id": "meme-bhdm-chat",
+     "name": "«Це крутий сервер?» — «ні, ливни»",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/meme-bhdm-chat-1.jpg"
+     ],
+     "description": "ось так ми і втрачаємо онлайн"
+    },
+    {
+     "id": "meme-khokhlodesant",
+     "name": "Хохлодесант і фембої",
+     "description": "банду краще не чіпати",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/meme-khokhlodesant-1.jpg"
+     ]
+    },
+    {
+     "id": "meme-tiger-shurachmur",
+     "name": "Тигр із сигарою на Shurachmur",
+     "images": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/meme-tiger-shurachmur-1.jpg"
+     ],
+     "description": "не підходьте до неї"
+    }
+   ]
+  },
+  "cringe-of-the-year": {
+   "status": "open",
+   "disabled": false,
+   "nominees": [
+    {
+     "id": "bulava-globus-shurachmur",
+     "name": "Булава проти Shurachmur",
+     "authors": [
+      "Globus_Aboba",
+      "Shurachmur"
+     ],
+     "videos": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/bulava-globus-shurachmur-3.mp4"
+     ],
+     "description": "09.02: Globus_Aboba замахується булавою на Shurachmur, яка спеціально стоїть на місці, — і все одно промахується"
+    },
+    {
+     "id": "kozel",
+     "name": "Козел",
+     "authors": [
+      "tussikk"
+     ],
+     "videos": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/kozel-2.mp4"
+     ],
+     "description": "Дівчина адміна злякалась його коня — без видимої причини"
+    },
+    {
+     "id": "sklo-nad-lavoyu",
+     "name": "Скло над лавою",
+     "description": "19.01: адмін ламає скло під гравцем над лавою — той не падає; адмін ставить на місце колоду (не скло), гравець стає на те саме місце, адмін ламає колоду, і той ледь не помирає",
+     "videos": [
+      "https://cloud.noboobs.world/public.php/dav/files/b9sZyJXPLoTAJTL/sklo-nad-lavoyu-2.mp4"
+     ],
+     "authors": [
+      "chuwick"
+     ]
+    }
+   ]
+  }
+ }
+}
