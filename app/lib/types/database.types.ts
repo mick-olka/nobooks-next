@@ -42,8 +42,52 @@ export type Database = {
 				};
 				Relationships: [];
 			};
+			awards_voters: {
+				Row: {
+					discord_id: string;
+					minecraft_name: string | null;
+				};
+				Insert: {
+					discord_id: string;
+					minecraft_name?: string | null;
+				};
+				Update: {
+					minecraft_name?: string | null;
+				};
+				Relationships: [];
+			};
+			awards_votes: {
+				Row: {
+					discord_id: string;
+					category_id: string;
+					nominee_id: string;
+					created_at: string;
+					updated_at: string;
+				};
+				Insert: {
+					discord_id: string;
+					category_id: string;
+					nominee_id: string;
+					created_at?: string;
+					updated_at?: string;
+				};
+				Update: {
+					nominee_id?: string;
+					updated_at?: string;
+				};
+				Relationships: [];
+			};
 		};
-		Views: Record<string, never>;
+		Views: {
+			awards_results: {
+				Row: {
+					category_id: string;
+					nominee_id: string;
+					votes: number;
+				};
+				Relationships: [];
+			};
+		};
 		Functions: {
 			get_user_role: {
 				Args: Record<string, never>;

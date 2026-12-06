@@ -15,7 +15,8 @@
 		"test:watch": "vitest",
 		"test:e2e": "playwright test",
 		"typecheck": "tsc --noEmit",
-		"check-data": "node scripts/check-data.mjs"
+		"check-data": "node scripts/check-data.mjs",
+		"awards:seed-voters": "node scripts/awards-voters-seed.mjs"
 	},
 	"dependencies": {
 		"@supabase/ssr": "^0.8.0",
@@ -30,6 +31,7 @@
 		"react-markdown": "^10.1.0",
 		"rehype-raw": "^7.0.0",
 		"rehype-sanitize": "^6.0.0",
+		"server-only": "^0.0.1",
 		"tailwind-merge": "^3.4.0",
 		"zod": "^4.4.3"
 	},
