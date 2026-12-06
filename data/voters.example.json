@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "voters": [
+    { "discordId": "123456789012345678", "minecraftName": "Steve" },
+    { "discordId": "234567890123456789", "minecraftName": "Alex" }
+  ]
+}

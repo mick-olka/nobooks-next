@@ -17,6 +17,8 @@ Community website for the **noboobs.world** Ukrainian Minecraft server. All user
 - `pnpm run format` — Biome format with `--write`
 - `pnpm run check` — Biome check (lint + format) with `--write`
 - `pnpm run typecheck` — `tsc --noEmit`
+- `pnpm run check-data` — validate `data/shortlist.json` and `data/voters.json` (`-- examples` checks the example files)
+- `pnpm run awards:seed-voters` — turn `data/voters.json` into the git-ignored `supabase/seed/awards_voters.local.sql`
 - `pnpm test` — run the Vitest suite once
 - `pnpm run test:watch` — Vitest in watch mode
 
@@ -35,6 +37,7 @@ Three Supabase client factories, do not mix them up:
 - `app/utils/supabase/client.ts` — `createClient()` for Client Components (browser)
 - `app/utils/supabase/middleware.ts` — `updateSession()` for the middleware only
 - `app/lib/supabase/public.ts` — `createPublicClient()`, a cookieless anon client used for cached public reads (see below)
+- `app/lib/supabase/service.ts` — `createServiceClient()`, a service-role client (bypasses RLS; server-only; returns null without `SUPABASE_SERVICE_ROLE_KEY`), used by the awards votes
 
 All three are typed with the generated `Database` type from `app/lib/types/database.types.ts`.
 
@@ -78,13 +81,24 @@ Page content is Markdown, rendered via `<SafeMarkdown>` (`app/components/ui/safe
 - `next.config.ts` sets baseline security headers on every response (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Strict-Transport-Security`).
 - Markdown is sanitized on render (see `<SafeMarkdown>` above) even though raw HTML is accepted as input.
 
+### Awards 2026 (/awards)
+
+- Code lives in root `features/awards/` and `data/`. This is an exception to "everything under `app/`", kept to match the handoff.
+- Backend seam: `features/awards/backend.ts` calls the Server Actions in `app/actions/awards.ts`. Rules are in `app/lib/awards/vote-rules.ts`. The server clock decides the voting window.
+- Voters are in the Supabase table `awards_voters`. They never go into git. `data/voters.json` and the generated seed SQL are git-ignored.
+- Votes are in `awards_votes`. Only the service-role client (`app/lib/supabase/service.ts`) reads and writes them.
+- Read the Discord ID from `user.identities`. Never read it from `user_metadata`.
+- `/awards/results` is for admin and moderator only. It reads the votes with the service-role client.
+- Commands: `pnpm run check-data` and `pnpm run awards:seed-voters`.
+- Runbook: `docs/awards.md`.
+
 ### Styling
 
 Tailwind **v4** with **CSS-based config** — there is no `tailwind.config.js`. Tailwind and the **daisyUI v5** plugin are wired up directly in `app/globals.css` (`@import "tailwindcss"; @plugin "daisyui";`). The theme is fixed to daisyUI `dark` (`data-theme="dark"` on `<html>` in `app/layout.tsx`). Use daisyUI component classes (`card`, `bg-base-100`, `bg-base-200`, etc.). `clsx` + `tailwind-merge` are combined in `app/utils/cn.ts` (`cn()`). `framer-motion` drives page transitions (`PageTransitionWrapper`, `AnimatePresence` in the layout). Seasonal decorative backgrounds live in `app/components/{christmas-ui,spring-ui,nether-ui}` and are swapped in/out as themes.
 
 ## Environment
 
-Config comes from `.env` (git-ignored; see `.env.example` for the full list of vars with placeholder values). Key vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (telegram sync only), `NEXT_PUBLIC_APP_URL` (OAuth redirect base), `NEXT_PUBLIC_STATS_URL` (optional), `CRON_SECRET` (required in production to enable the sync endpoint — it fails closed without it). `app/lib/env.ts` validates these with Zod at startup.
+Config comes from `.env` (git-ignored; see `.env.example` for the full list of vars with placeholder values). Key vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (telegram sync and awards votes), `NEXT_PUBLIC_APP_URL` (OAuth redirect base), `NEXT_PUBLIC_STATS_URL` (optional), `CRON_SECRET` (required in production to enable the sync endpoint — it fails closed without it). `app/lib/env.ts` validates these with Zod at startup.
 
 **The Supabase URL/anon key and other values previously committed in `.env` were exposed in git history — rotate them** (regenerate the anon key and any secrets in the Supabase dashboard) before treating this repo as having a clean secret history.
 

@@ -1,13 +1,21 @@
 // The client you created from the Server-Side Auth instructions
 
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { safeNextPath } from "@/app/auth";
 import { createClient } from "@/app/utils/supabase/server";
 
 export async function GET(request: Request) {
 	const { searchParams, origin } = new URL(request.url);
 	const code = searchParams.get("code");
-	// if "next" is in param, use it as the redirect URL
-	const next = searchParams.get("next") ?? "/profile";
+	// Return path: `?next=` or the `auth_next` cookie set by signInWithDiscordTo.
+	// safeNextPath only allows same-site relative paths (no open redirect).
+	const cookieStore = await cookies();
+	const next = safeNextPath(
+		searchParams.get("next") ?? cookieStore.get("auth_next")?.value,
+		"/profile",
+	);
+	cookieStore.delete("auth_next");
 
 	if (code) {
 		const supabase = await createClient();
