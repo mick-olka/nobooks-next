@@ -13,7 +13,7 @@
 			"!**/dist",
 			"!**/.next",
 			"!**/public",
-			"!**/data",
+			"!data",
 			"!**/*WebStats-dist.js",
 			"!**/coverage",
 			"!**/playwright-report",

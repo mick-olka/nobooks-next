@@ -19,6 +19,12 @@ export async function getAwardsViewer(): Promise<AwardsViewer | null> {
 	if (!user) return null;
 
 	const discordId = getDiscordId(user);
+	if (!discordId) {
+		console.warn(
+			"Awards: logged-in user has no Discord identity, user id:",
+			user.id,
+		);
+	}
 	let voter: Voter | null = null;
 	const client = discordId ? createServiceClient() : null;
 	if (discordId && client) {

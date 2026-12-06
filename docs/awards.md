@@ -14,16 +14,34 @@ Paths:
 - `app/lib/data/awards.ts` holds the database access.
 - `supabase/migrations/0003_awards.sql` creates the tables and the `awards_results` view.
 
-## One-time setup
+## Release checklist
+
+Voting opens on 2026-12-07 at 00:00 Kyiv time. Finish steps 1 to 6 before that time.
 
 1. Do not commit `data/voters.json`. Do not commit the generated SQL file. Both files are git-ignored.
 2. Open the Supabase SQL editor.
-3. Run `supabase/migrations/0003_awards.sql`.
+3. Run `supabase/migrations/0003_awards.sql`. The view uses `security_invoker`. This needs Postgres 15 or later. Supabase projects run Postgres 15 or later.
 4. Put `voters.json` in the `data/` folder.
 5. Run `pnpm run awards:seed-voters`.
 6. Open the generated file `supabase/seed/awards_voters.local.sql`.
 7. Run that file in the Supabase SQL editor.
-8. Make sure `SUPABASE_SERVICE_ROLE_KEY` is in the `.env` file on the server.
+8. Run `select count(*) from public.awards_voters;`. Make sure the result is 53.
+9. Make sure `SUPABASE_SERVICE_ROLE_KEY` is in the `.env` file on the server.
+10. Run `pnpm run dev` with the production `.env`.
+11. In your local `data/shortlist.json`, set `voting.opens` to a time in the past. Do not commit this change.
+12. Log in with a listed Discord account.
+13. Vote, change the vote, and clear the vote.
+14. Try to vote for your own nominee. Make sure you see «Не можна голосувати за себе».
+15. Log in with a Discord account that is not on the list. Make sure you see «Тебе немає в списку виборців».
+16. Look at the rows in `awards_votes`.
+17. Open the page `/awards/results`. This page needs the admin or moderator role.
+18. Delete the test votes: `delete from public.awards_votes;`.
+19. Revert the file: `git checkout data/shortlist.json`.
+20. Merge the branch to `main`. The deploy workflow then deploys it.
+21. After the deploy, open `/awards` on production and log in.
+22. Make sure the page shows you as logged in. Make sure the vote counter starts at 0.
+
+Do steps 1 to 9 before the merge in step 20. Until the tables and the voter list exist, every vote fails with «Не вдалося зберегти голос. Спробуй ще раз.»
 
 ## Change the voter list
 

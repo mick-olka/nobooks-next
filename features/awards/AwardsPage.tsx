@@ -35,7 +35,7 @@ export default function AwardsPage({ initialUser }: Props) {
 		nomineeId: string;
 	} | null>(null);
 	const [error, setError] = useState<string | null>(null);
-	// Resolved on the client only (the page is prerendered), then re-checked every 30 s so it
+	// Resolved on the client only (the server renders the page per request, so it cannot know the time), then re-checked every 30 s so it
 	// opens/closes on time without a reload. null = not known yet: show as open, but don't vote.
 	const [phase, setPhase] = useState<VotingPhase | null>(null);
 	const loginDialog = useRef<HTMLDialogElement>(null);

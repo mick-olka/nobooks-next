@@ -37,6 +37,7 @@ Three Supabase client factories, do not mix them up:
 - `app/utils/supabase/client.ts` — `createClient()` for Client Components (browser)
 - `app/utils/supabase/middleware.ts` — `updateSession()` for the middleware only
 - `app/lib/supabase/public.ts` — `createPublicClient()`, a cookieless anon client used for cached public reads (see below)
+- `app/lib/supabase/service.ts` — `createServiceClient()`, a service-role client (bypasses RLS; server-only; returns null without `SUPABASE_SERVICE_ROLE_KEY`), used by the awards votes
 
 All three are typed with the generated `Database` type from `app/lib/types/database.types.ts`.
 

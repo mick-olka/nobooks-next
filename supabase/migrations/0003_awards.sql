@@ -30,3 +30,8 @@ create or replace view public.awards_results
   group by category_id, nominee_id;
 
 revoke all on public.awards_results from anon, authenticated;
+
+-- Supabase normally grants these to service_role by default. These lines make it explicit.
+grant select, insert, update, delete on public.awards_votes to service_role;
+grant select, insert, update, delete on public.awards_voters to service_role;
+grant select on public.awards_results to service_role;
