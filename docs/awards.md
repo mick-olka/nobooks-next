@@ -16,7 +16,7 @@ Paths:
 
 ## Release checklist
 
-Voting opens on 2026-12-07 at 00:00 Kyiv time. Finish steps 1 to 6 before that time.
+Voting opens on 2026-12-07 at 00:00 Kyiv time. Finish all steps before that time.
 
 1. Do not commit `data/voters.json`. Do not commit the generated SQL file. Both files are git-ignored.
 2. Open the Supabase SQL editor.
@@ -27,7 +27,7 @@ Voting opens on 2026-12-07 at 00:00 Kyiv time. Finish steps 1 to 6 before that t
 7. Run that file in the Supabase SQL editor.
 8. Run `select count(*) from public.awards_voters;`. Make sure the result is 53.
 9. Make sure `SUPABASE_SERVICE_ROLE_KEY` is in the `.env` file on the server.
-10. Run `pnpm run dev` with the production `.env`.
+10. Run `pnpm run dev` with a local `.env` that points to the production Supabase project. Set `NEXT_PUBLIC_APP_URL=http://localhost:3000` in it. Otherwise the Discord login returns to the production site, not to your local server. Supabase Auth must allow `http://localhost:3000/auth/callback` as a redirect URL.
 11. In your local `data/shortlist.json`, set `voting.opens` to a time in the past. Do not commit this change.
 12. Log in with a listed Discord account.
 13. Vote, change the vote, and clear the vote.
