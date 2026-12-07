@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { safeNextPath } from "@/app/auth";
+import { authErrorPath, classifyAuthError } from "@/app/auth/callback-error";
 import { createClient } from "@/app/utils/supabase/server";
 
 export async function GET(request: Request) {
@@ -17,23 +18,47 @@ export async function GET(request: Request) {
 	);
 	cookieStore.delete("auth_next");
 
-	if (code) {
+	// Supabase / Discord report a failure as ?error=&error_code=&error_description=
+	const providerError = searchParams.get("error");
+	const description = searchParams.get("error_description");
+	let exchangeError: string | null = null;
+
+	if (code && !providerError) {
 		const supabase = await createClient();
 		const { error } = await supabase.auth.exchangeCodeForSession(code);
-		if (!error) {
-			const forwardedHost = request.headers.get("x-forwarded-host"); // original origin before load balancer
-			const isLocalEnv = process.env.NODE_ENV === "development";
-			if (isLocalEnv) {
-				// we can be sure that there is no load balancer in between, so no need to watch for X-Forwarded-Host
-				return NextResponse.redirect(`${origin}${next}`);
-			}
-			if (forwardedHost) {
-				return NextResponse.redirect(`https://${forwardedHost}${next}`);
-			}
-			return NextResponse.redirect(`${origin}${next}`);
-		}
+		if (!error)
+			return NextResponse.redirect(`${baseUrl(request, origin)}${next}`);
+		exchangeError = error.message;
 	}
 
+	const reason = classifyAuthError({
+		error: providerError,
+		description,
+		exchangeError,
+	});
+	console.error("[auth/callback] login failed", {
+		reason,
+		error: providerError,
+		errorCode: searchParams.get("error_code"),
+		description,
+		exchangeError,
+		hasCode: Boolean(code),
+		hasVerifierCookie: cookieStore
+			.getAll()
+			.some((c) => c.name.endsWith("-code-verifier")),
+		userAgent: request.headers.get("user-agent"),
+	});
+
 	// return the user to an error page with instructions
-	return NextResponse.redirect(`${origin}/auth/auth-code-error`);
+	return NextResponse.redirect(
+		`${baseUrl(request, origin)}${authErrorPath(reason)}`,
+	);
+}
+
+/** Public origin: behind the reverse proxy, `origin` is the container address. */
+function baseUrl(request: Request, origin: string): string {
+	// In development there is no load balancer, so X-Forwarded-Host is not used.
+	if (process.env.NODE_ENV === "development") return origin;
+	const forwardedHost = request.headers.get("x-forwarded-host"); // original origin before load balancer
+	return forwardedHost ? `https://${forwardedHost}` : origin;
 }
