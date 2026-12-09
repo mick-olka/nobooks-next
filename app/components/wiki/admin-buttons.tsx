@@ -4,17 +4,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { deleteWikiPageAction } from "@/app/actions/wiki";
-// import { createClient } from "@/app/utils/supabase/client";
 
-export const AdminButtons = ({ id }: { id: string }) => {
+/** Edit control, plus delete for admins and moderators (not for settlement owners). */
+export const AdminButtons = ({
+	id,
+	canDelete = true,
+}: {
+	id: string;
+	canDelete?: boolean;
+}) => {
 	const router = useRouter();
-	// const supabase = createClient();
 	const deleteWikiPage = async () => {
-		if (!confirm("Are you sure you want to delete this page?")) {
+		if (!confirm("Видалити цю сторінку? Це не можна скасувати.")) {
 			return;
 		}
 		const error = await deleteWikiPageAction(id);
-		// const { error } = await supabase.from("wiki_pages").delete().eq("id", id);
 		if (!error) {
 			router.push("/");
 		} else {
@@ -22,22 +26,19 @@ export const AdminButtons = ({ id }: { id: string }) => {
 		}
 	};
 	return (
-		<div className="absolute top-24 right-4 flex gap-4">
-			<Link href={`/wiki/${id}/edit`}>
-				<button
-					type="button"
-					className="btn btn-circle btn-sm btn-outline btn-info"
-				>
-					✏️
-				</button>
+		<div className="flex gap-2">
+			<Link href={`/wiki/${id}/edit`} className="btn btn-xs btn-outline">
+				Редагувати
 			</Link>
-			<button
-				onClick={deleteWikiPage}
-				className="btn btn-circle btn-sm btn-outline btn-error"
-				type="button"
-			>
-				🗑️
-			</button>
+			{canDelete && (
+				<button
+					onClick={deleteWikiPage}
+					className="btn btn-xs btn-outline btn-error"
+					type="button"
+				>
+					Видалити
+				</button>
+			)}
 		</div>
 	);
 };

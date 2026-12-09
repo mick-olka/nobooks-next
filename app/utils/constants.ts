@@ -6,6 +6,8 @@ export const constants = {
 	DISCORD_URL: "https://discord.gg/WrzV6BvEQD",
 	TELEGRAM_URL: "https://t.me/noboobs_ua",
 	INSTAGRAM_URL: "https://www.instagram.com/no_boobs.ua",
-	VERSION: "1.21.11",
+	VERSION: "1.21.11 – 26.4",
 	VOICE_URL: "https://voice.noboobs.world/",
+	/** Donation page; the support block hides its button while this is empty. */
+	DONATE_URL: "https://www.privat24.ua/send/kypi2",
 };

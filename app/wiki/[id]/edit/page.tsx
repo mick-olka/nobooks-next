@@ -1,10 +1,10 @@
-import { notFound } from "next/navigation";
-import { updateWikiPageAction } from "@/app/actions/wiki";
-import { requireRole } from "@/app/auth";
-import { WikiPageForm } from "@/app/components";
+import { notFound, redirect } from "next/navigation";
+import { updateOwnPageAction, updateWikiPageAction } from "@/app/actions/wiki";
+import { getPageAccess, getViewer } from "@/app/auth/viewer";
+import { OwnerPageForm, WikiPageForm } from "@/app/components";
 import { getWikiPageByUrlName } from "@/app/lib/data/wiki";
 import { isNotFoundError } from "@/app/lib/errors";
-import { UserRole } from "@/app/types";
+import type { WikiPage } from "@/app/types";
 import { createClient } from "@/app/utils/supabase/server";
 
 export default async function WikiEditPage({
@@ -12,21 +12,33 @@ export default async function WikiEditPage({
 }: {
 	params: Promise<{ id: string }>;
 }) {
-	const historyId = (await params).id;
-	const supabase = await createClient();
-	await requireRole(UserRole.ADMIN, UserRole.MODERATOR);
+	const urlName = (await params).id;
+	if (!(await getViewer())) redirect("/login");
 
-	let data: Awaited<ReturnType<typeof getWikiPageByUrlName>>;
+	let data: WikiPage;
 	try {
-		data = await getWikiPageByUrlName(supabase, historyId);
+		data = await getWikiPageByUrlName(await createClient(), urlName);
 	} catch (err) {
 		if (isNotFoundError(err)) notFound();
 		throw err;
 	}
 
+	const access = await getPageAccess(data);
+	if (!access) redirect("/");
+
 	return (
 		<div className="p-8">
-			<WikiPageForm pageData={data} handleSubmitAction={updateWikiPageAction} />
+			{access === "full" ? (
+				<WikiPageForm
+					pageData={data}
+					handleSubmitAction={updateWikiPageAction}
+				/>
+			) : (
+				<OwnerPageForm
+					pageData={data}
+					handleSubmitAction={updateOwnPageAction}
+				/>
+			)}
 		</div>
 	);
 }

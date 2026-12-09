@@ -1,22 +1,27 @@
+import type { Metadata } from "next";
+import { DiscordIcon } from "@/app/components/icons/discord";
 import { signInWithDiscord } from "./actions";
+
+export const metadata: Metadata = {
+	title: "Вхід",
+};
 
 export default function LoginPage() {
 	return (
-		<div className="min-h-screen flex items-center justify-center">
-			<form className="p-8 bg-base-100 rounded-lg shadow-md w-full max-w-md">
-				<h1 className="text-2xl font-bold text-center mb-6">
-					no boobs: особистий кабінет
-				</h1>
-
-				<div className="space-y-4 flex items-center justify-center">
-					<button
-						type="submit"
-						formAction={signInWithDiscord}
-						className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-					>
-						Зайти з допомогою Discord
-					</button>
-				</div>
+		<div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
+			<form className="w-full max-w-sm rounded-box border border-base-content/5 bg-base-100 p-8 text-center">
+				<h1 className="mb-2 text-3xl">Кабінет</h1>
+				<p className="mb-6 text-base-content/70">
+					Увійди через Discord, щоб бачити свою статистику на сервері.
+				</p>
+				<button
+					type="submit"
+					formAction={signInWithDiscord}
+					className="btn w-full border-none bg-[#5865F2] text-white hover:bg-[#4752C4]"
+				>
+					<DiscordIcon />
+					Увійти через Discord
+				</button>
 			</form>
 		</div>
 	);

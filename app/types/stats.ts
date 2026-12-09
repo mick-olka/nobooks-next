@@ -15,4 +15,6 @@ export interface StatsData {
 		scores: Record<string, Record<string, string>>;
 	};
 	playernames: string[];
+	/** Hours played by everyone together, from /stats/metrics/total_hours. */
+	totalHours?: number;
 }

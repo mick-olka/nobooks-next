@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { parseEditorList } from "@/app/auth/page-access";
 import { SafeMarkdown } from "@/app/components/ui";
-import type { WikiPage, WikiPageFormData } from "@/app/types";
+import {
+	type WikiPage,
+	type WikiPageFormData,
+	WikiPageType,
+} from "@/app/types";
 
 export const WikiPageForm = ({
 	handleSubmitAction,
@@ -14,6 +19,8 @@ export const WikiPageForm = ({
 	const [content, setContent] = useState(pageData.content);
 	const [title, setTitle] = useState(pageData.title);
 	const [urlName, setUrlName] = useState(pageData.url_name);
+	const [editors, setEditors] = useState((pageData.editors ?? []).join("\n"));
+	const isRegion = pageData.type === WikiPageType.REGION;
 
 	const handleSubmit = () => {
 		handleSubmitAction({
@@ -23,6 +30,7 @@ export const WikiPageForm = ({
 			userId: pageData.last_modified_by,
 			url_name: urlName,
 			type: pageData.type,
+			...(isRegion && { editors: parseEditorList(editors) }),
 		});
 	};
 
@@ -52,6 +60,22 @@ export const WikiPageForm = ({
 					/>
 				</div>
 			</div>
+
+			{isRegion && (
+				<label className="flex max-w-xs flex-col gap-1">
+					<span>Редактори</span>
+					<textarea
+						name="editors"
+						value={editors}
+						onChange={(e) => setEditors(e.target.value)}
+						placeholder="Нік у Minecraft, по одному в рядку"
+						className="textarea textarea-bordered min-h-20"
+					/>
+					<span className="text-sm text-base-content/70">
+						Ці гравці зможуть міняти назву й текст сторінки.
+					</span>
+				</label>
+			)}
 
 			<div className="flex flex-col md:flex-row gap-4 h-full">
 				<textarea

@@ -16,6 +16,7 @@ interface Props {
 	isSelf?: boolean;
 	isPending: boolean;
 	disabled: boolean;
+	reserveThumbStrip?: boolean;
 	onVote: () => void;
 }
 
@@ -48,6 +49,7 @@ function MediaView({
 			/>
 		);
 	}
+	if (!item.url.trim()) return null;
 	return (
 		<img
 			src={item.url}
@@ -93,6 +95,7 @@ function HeadImg({ local, fallback }: { local: string; fallback: string }) {
 
 		if (img?.complete && img.naturalWidth === 0) setSrc(fallback);
 	}, [fallback]);
+	if (!src.trim()) return null;
 	return (
 		<img
 			ref={ref}
@@ -100,7 +103,7 @@ function HeadImg({ local, fallback }: { local: string; fallback: string }) {
 			alt=""
 			width={48}
 			height={48}
-			className="h-12 w-12 rounded-md [image-rendering:pixelated]"
+			className="h-12 w-12 shrink-0 rounded-md bg-base-content/10 ring-1 ring-base-content/25 shadow-xs [image-rendering:pixelated]"
 			onError={() => setSrc(fallback)}
 		/>
 	);
@@ -145,6 +148,7 @@ export default function NomineeCard({
 	isSelf = false,
 	isPending,
 	disabled,
+	reserveThumbStrip = false,
 	onVote,
 }: Props) {
 	const media = useMemo<Media[]>(() => {
@@ -167,7 +171,14 @@ export default function NomineeCard({
 	const remoteHead = `https://mc-heads.net/avatar/${encodeURIComponent(nominee.name)}/128`;
 
 	const [activeIdx, setActiveIdx] = useState(0);
+	const [lightboxOpen, setLightboxOpen] = useState(false);
 	const lightboxRef = useRef<HTMLDialogElement>(null);
+
+	useEffect(() => {
+		if (lightboxOpen) {
+			lightboxRef.current?.showModal();
+		}
+	}, [lightboxOpen]);
 
 	const safeIdx = activeIdx < media.length ? activeIdx : 0;
 	const active = media[safeIdx];
@@ -193,10 +204,10 @@ export default function NomineeCard({
 				</div>
 			) : (
 				<>
-					<div className="relative aspect-video bg-base-300">
+					<div className="relative aspect-video shrink-0 overflow-hidden bg-base-300">
 						{!active ? (
 							<div
-								className="flex h-full items-center justify-center text-4xl opacity-30"
+								className="absolute inset-0 flex items-center justify-center text-4xl opacity-30"
 								aria-hidden
 							>
 								🧱
@@ -205,14 +216,14 @@ export default function NomineeCard({
 							<MediaView
 								item={active}
 								alt={nominee.name}
-								className="h-full w-full object-contain"
+								className="absolute inset-0 h-full w-full object-contain"
 							/>
 						) : (
 							<button
 								type="button"
-								onClick={() => lightboxRef.current?.showModal()}
+								onClick={() => setLightboxOpen(true)}
 								title="Відкрити фото на весь екран"
-								className="group block h-full w-full cursor-zoom-in focus:outline-none"
+								className="group absolute inset-0 block h-full w-full cursor-zoom-in focus:outline-none"
 							>
 								<MediaView
 									item={active}
@@ -233,8 +244,8 @@ export default function NomineeCard({
 						)}
 					</div>
 
-					{media.length > 1 && (
-						<div className="flex gap-1.5 overflow-x-auto px-3 pt-2.5 pb-0.5">
+					{media.length > 1 ? (
+						<div className="flex gap-1.5 overflow-x-auto px-3 pt-2.5 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 							{media.map((item, idx) => (
 								<button
 									key={item.url}
@@ -252,6 +263,8 @@ export default function NomineeCard({
 								</button>
 							))}
 						</div>
+					) : (
+						reserveThumbStrip && <div className="h-[52px]" aria-hidden="true" />
 					)}
 
 					<h4 className="px-4 pt-3 text-lg leading-tight break-words">
@@ -316,8 +329,12 @@ export default function NomineeCard({
 				</div>
 			</div>
 
-			{!showHead && active?.kind === "image" && (
-				<dialog ref={lightboxRef} className="modal">
+			{lightboxOpen && !showHead && active?.kind === "image" && (
+				<dialog
+					ref={lightboxRef}
+					className="modal"
+					onClose={() => setLightboxOpen(false)}
+				>
 					<div className="modal-box max-w-5xl bg-base-300 p-3">
 						<div className="mb-2 flex items-center justify-between gap-2 px-1">
 							<span className="truncate text-base">{nominee.name}</span>

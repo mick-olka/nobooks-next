@@ -14,22 +14,26 @@ export const WikiGrid = ({ data, user, type }: Props) => {
 	return (
 		<>
 			{canEdit && user && <CreateWikiPageBtn userId={user.id} type={type} />}
-			<div className="flex flex-wrap justify-center gap-6">
+			<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{data?.map((page) => (
-					<Link
-						href={`/wiki/${page.url_name}`}
-						key={page.id}
-						className="block w-full sm:w-80"
-					>
-						<div className="card h-32 border border-base-content/5 bg-base-100 p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-base-content/15 hover:shadow-md">
-							<h2 className="card-title line-clamp-2">{page.title}</h2>
-							<p className="mt-auto text-base-content/70 underline">
-								Детальніше
-							</p>
-						</div>
-					</Link>
+					<li key={page.id}>
+						<Link
+							href={`/wiki/${page.url_name}`}
+							className="group flex h-full items-center justify-between gap-4 rounded-box border border-base-content/5 bg-base-100 p-6 transition-colors hover:border-accent/40"
+						>
+							<span className="line-clamp-2 text-lg font-semibold transition-colors group-hover:text-accent">
+								{page.title}
+							</span>
+							<span
+								aria-hidden="true"
+								className="shrink-0 text-base-content/40 transition-colors group-hover:text-accent"
+							>
+								→
+							</span>
+						</Link>
+					</li>
 				))}
-			</div>
+			</ul>
 		</>
 	);
 };

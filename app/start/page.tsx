@@ -1,11 +1,15 @@
+import type { Metadata } from "next";
 import { PageTransitionWrapper } from "../components";
-import { StartPane } from "./start";
+import { StartGuide } from "./guide";
+
+export const metadata: Metadata = {
+	title: "Почати грати",
+};
 
 export default function StartPage() {
 	return (
-		<PageTransitionWrapper className="container mx-auto px-4 py-8">
-			<h1 className="text-4xl font-bold mb-12 text-center">Початок гри</h1>
-			<StartPane />
+		<PageTransitionWrapper className="px-4 py-8 lg:py-12">
+			<StartGuide platform="java" />
 		</PageTransitionWrapper>
 	);
 }

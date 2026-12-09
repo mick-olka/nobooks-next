@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { PlayerHead } from "@/app/components/ui/player-head";
+import { ASCENDING_STATS, formatStat } from "@/app/lib/data/stats-transforms";
 import type { StatsData } from "@/app/types";
 import { cn } from "@/app/utils/cn";
 
@@ -48,9 +51,15 @@ const PlayerRow = ({
 		</span>
 		<span className="flex min-w-0 flex-1 items-center gap-2">
 			<OnlineIndicator isOnline={isOnline} />
-			<span className="truncate">{entry.player}</span>
+			<PlayerHead name={entry.player} size={20} />
+			<Link
+				href={`/players/${encodeURIComponent(entry.player)}`}
+				className="truncate hover:underline"
+			>
+				{entry.player}
+			</Link>
 		</span>
-		<span className="shrink-0 tabular-nums">{entry.value}</span>
+		<span className="shrink-0 tabular-nums">{formatStat(entry.value)}</span>
 	</li>
 );
 
@@ -139,7 +148,7 @@ export const HallOfFame = ({ data }: { data: StatsData }) => {
 
 	// Helper function to parse values for comparison
 	const parseValue = (value: string): number => {
-		return Number.parseInt(value.replace(/,/g, ""), 10) || 0;
+		return Number.parseFloat(value.replace(/,/g, "")) || 0;
 	};
 
 	// Get all players for a specific stat
@@ -155,7 +164,7 @@ export const HallOfFame = ({ data }: { data: StatsData }) => {
 			}));
 
 		// Sort players by their scores (highest first)
-		if (statName === "Найменше смертей")
+		if (ASCENDING_STATS.has(statName))
 			return allScores.sort((a, b) => a.rawValue - b.rawValue);
 		return allScores.sort((a, b) => b.rawValue - a.rawValue);
 	};
@@ -210,8 +219,8 @@ export const HallOfFame = ({ data }: { data: StatsData }) => {
 							className="card border border-base-content/5 bg-base-100 shadow-sm transition-colors hover:border-base-content/15"
 						>
 							<div className="card-body gap-3 p-5">
-								<h3 className="line-clamp-2 min-h-16 border-b border-base-content/10 pb-2 text-lg font-semibold leading-snug tracking-tight">
-									{statName}
+								<h3 className="flex h-15 items-start border-b border-base-content/10 pb-2 text-lg font-semibold leading-snug tracking-tight">
+									<span className="line-clamp-2">{statName}</span>
 								</h3>
 								<ol className="flex flex-col">
 									{topPlayers.map((entry, index) => (
