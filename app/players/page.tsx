@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageTransitionWrapper } from "@/app/components";
-import { PageHeader } from "@/app/components/ui/page-header";
-import { PlayerHead } from "@/app/components/ui/player-head";
+import { PageHeader, PlayerHead } from "@/app/components/ui";
 import { getPlayerStats } from "@/app/lib/data/stats";
 import {
 	formatStat,

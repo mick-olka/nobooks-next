@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fetchStatsData } from "@/app/actions/stats";
-import { PageHeader } from "@/app/components/ui/page-header";
+import { PageHeader } from "@/app/components/ui";
 import { formatStat } from "@/app/lib/data/stats-transforms";
 import type { StatsData } from "../types";
 import { HallOfFame } from "./hall-of-fame";

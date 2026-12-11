@@ -7,3 +7,12 @@ export const formatNewsDate = (iso: string) =>
 			year: "numeric",
 		})
 		.replace(/\s*р\.$/, "");
+
+/** Returns a shallow copy sorted newest-first without mutating the input array. */
+export const sortNewsNewestFirst = <T extends { created_at: string }>(
+	items: readonly T[] | null | undefined,
+): T[] =>
+	[...(items ?? [])].sort(
+		(a, b) =>
+			new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+	);

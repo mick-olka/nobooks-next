@@ -1,5 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { env } from "@/app/lib/env";
 import {
 	parseSeasonSetting,
 	resolveSeason,
@@ -11,31 +12,14 @@ import { createPublicClient } from "@/app/lib/supabase/public";
 export const SITE_SETTINGS_TAG = "site-settings";
 
 function envFallbackSetting(): SeasonSetting {
-	return parseSeasonSetting(process.env.SITE_SEASON) ?? "auto";
+	return env.SITE_SEASON ?? "auto";
 }
 
 const fetchCachedSeasonSetting = unstable_cache(
 	async (): Promise<SeasonSetting> => {
 		try {
 			const supabase = createPublicClient();
-			// Cast via unknown because site_settings is added by migration 0005
-			const { data, error } = await (
-				supabase as unknown as {
-					from: (table: string) => {
-						select: (cols: string) => {
-							eq: (
-								col: string,
-								val: string,
-							) => {
-								maybeSingle: () => Promise<{
-									data: { value: string } | null;
-									error: unknown;
-								}>;
-							};
-						};
-					};
-				}
-			)
+			const { data, error } = await supabase
 				.from("site_settings")
 				.select("value")
 				.eq("key", "season")

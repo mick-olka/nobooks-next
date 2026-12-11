@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPageAccess } from "@/app/auth/viewer";
+import { canHaveOwners, editorDisplayName, getPageAccess } from "@/app/auth";
 import {
 	AdminButtons,
 	PageTransitionWrapper,
@@ -48,7 +48,9 @@ export default async function WikiPage({ params }: Params) {
 
 	const access = await getPageAccess(data);
 	const isNews = data.type === WikiPageType.HISTORY;
-	const owners = data.type === WikiPageType.REGION ? (data.editors ?? []) : [];
+	const owners = canHaveOwners(data.type)
+		? (data.editors ?? []).map(editorDisplayName)
+		: [];
 	const parent = PARENT[data.type] ?? { href: "/wiki", label: "Вікі" };
 
 	return (

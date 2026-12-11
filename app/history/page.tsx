@@ -12,7 +12,7 @@ import {
 import { getCachedWikiPages } from "@/app/lib/data/wiki-cache";
 import { WikiPageType } from "@/app/types";
 import { constants } from "@/app/utils";
-import { formatNewsDate } from "@/app/utils/format-date";
+import { formatNewsDate, sortNewsNewestFirst } from "@/app/utils/format-date";
 
 export const metadata: Metadata = {
 	title: "Новини",
@@ -23,10 +23,7 @@ export default async function HistoryListPage() {
 	const user = await getUser();
 	const canEdit = user ? canEditContent(user.user_role) : false;
 
-	const news = [...(data ?? [])].sort(
-		(a, b) =>
-			new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
-	);
+	const news = sortNewsNewestFirst(data);
 
 	return (
 		<PageTransitionWrapper className="px-4 py-8 lg:py-12">

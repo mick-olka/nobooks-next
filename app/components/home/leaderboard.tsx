@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PlayerHead } from "@/app/components/ui/player-head";
+import { PlayerHead } from "@/app/components/ui";
 import { getPlayerStats } from "@/app/lib/data/stats";
 import {
 	DEATH_RATE_STAT,

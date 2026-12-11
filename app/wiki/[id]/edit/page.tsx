@@ -1,10 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { updateOwnPageAction, updateWikiPageAction } from "@/app/actions/wiki";
-import { getPageAccess, getViewer } from "@/app/auth/viewer";
+import { getPageAccess, getViewer } from "@/app/auth";
 import { OwnerPageForm, WikiPageForm } from "@/app/components";
 import { getWikiPageByUrlName } from "@/app/lib/data/wiki";
 import { isNotFoundError } from "@/app/lib/errors";
-import type { WikiPage } from "@/app/types";
+import { UserRole, type WikiPage } from "@/app/types";
 import { createClient } from "@/app/utils/supabase/server";
 
 export default async function WikiEditPage({
@@ -13,7 +13,8 @@ export default async function WikiEditPage({
 	params: Promise<{ id: string }>;
 }) {
 	const urlName = (await params).id;
-	if (!(await getViewer())) redirect("/login");
+	const viewer = await getViewer();
+	if (!viewer) redirect("/login");
 
 	let data: WikiPage;
 	try {
@@ -31,6 +32,7 @@ export default async function WikiEditPage({
 			{access === "full" ? (
 				<WikiPageForm
 					pageData={data}
+					canEditEditors={viewer.role === UserRole.ADMIN}
 					handleSubmitAction={updateWikiPageAction}
 				/>
 			) : (

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { PlayerHead } from "@/app/components/ui/player-head";
+import { PlayerHead } from "@/app/components/ui";
 import { ASCENDING_STATS, formatStat } from "@/app/lib/data/stats-transforms";
 import type { StatsData } from "@/app/types";
 import { cn } from "@/app/utils/cn";

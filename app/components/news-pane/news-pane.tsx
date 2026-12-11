@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CollapsibleText, SafeMarkdown } from "@/app/components/ui";
 import { getCachedWikiPages } from "@/app/lib/data/wiki-cache";
 import { WikiPageType } from "@/app/types";
-import { formatNewsDate } from "@/app/utils/format-date";
+import { formatNewsDate, sortNewsNewestFirst } from "@/app/utils/format-date";
 import { syncTelegramNewsHourly } from "@/app/utils/services";
 
 export const NewsPane = async () => {
@@ -18,12 +18,7 @@ export const NewsPane = async () => {
 		return null;
 	}
 
-	const sortedNews = data
-		?.sort(
-			(a, b) =>
-				new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
-		)
-		.slice(0, 3);
+	const sortedNews = sortNewsNewestFirst(data).slice(0, 3);
 
 	return (
 		<section className="relative z-10 mx-auto max-w-5xl px-4 py-12">

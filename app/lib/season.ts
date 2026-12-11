@@ -1,14 +1,17 @@
-export type Season = "winter" | "spring" | "summer" | "autumn" | "default";
-export type SeasonSetting = "auto" | Season;
-
-const VALID_SETTINGS = new Set<string>([
-	"auto",
+export const SEASONS = [
 	"winter",
 	"spring",
 	"summer",
 	"autumn",
 	"default",
-]);
+] as const;
+
+export const SEASON_SETTINGS = ["auto", ...SEASONS] as const;
+
+export type Season = (typeof SEASONS)[number];
+export type SeasonSetting = (typeof SEASON_SETTINGS)[number];
+
+const VALID_SETTINGS = new Set<string>(SEASON_SETTINGS);
 
 export function parseSeasonSetting(
 	raw: string | null | undefined,

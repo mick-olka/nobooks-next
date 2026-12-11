@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { getDiscordId, requireUser } from "@/app/auth";
-import { isPageEditor } from "@/app/auth/page-access";
+import { getDiscordId, isPageEditor, requireUser } from "@/app/auth";
 import { getSiteSeasonSetting } from "@/app/lib/data/site-settings";
 import { getLinkedPlayer, getPlayerStats } from "@/app/lib/data/stats";
 import { getCachedWikiPages } from "@/app/lib/data/wiki-cache";
@@ -24,9 +23,12 @@ export default async function ProfilePage() {
 			? getSiteSeasonSetting()
 			: Promise.resolve(null),
 	]);
-	const ownPages = linked
-		? regions.filter((page) => isPageEditor(page, linked.name))
-		: [];
+	const ownPages =
+		discordId || linked?.uuid
+			? regions.filter((page) =>
+					isPageEditor(page, { discordId, uuid: linked?.uuid ?? null }),
+				)
+			: [];
 	const seasonConfig = seasonSetting
 		? { setting: seasonSetting, active: resolveSeason(seasonSetting) }
 		: undefined;

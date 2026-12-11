@@ -121,7 +121,7 @@ export const getPlayerStats = async (retries = 2): Promise<StatsData> => {
 	}
 };
 
-export type LinkedPlayer = { name: string; hours: number };
+export type LinkedPlayer = { uuid: string; name: string; hours: number };
 
 /**
  * The Minecraft player linked to a Discord account, or null when the account
@@ -136,15 +136,18 @@ export const getLinkedPlayer = async (
 		const uuid = findUuid(await accountResponse.json());
 		if (!uuid) return null;
 
-		return await fetchPlayer(`/stats/player/uuid/${uuid}`);
+		const player = await fetchPlayer(`/stats/player/uuid/${uuid}`);
+		return player ? { ...player, uuid } : null;
 	} catch (error) {
 		console.error("Error loading the linked player:", error);
 		return null;
 	}
 };
 
-/** Name and hours from one of the /stats/player/... endpoints. */
-async function fetchPlayer(path: string): Promise<LinkedPlayer | null> {
+/** Name, hours, and optional UUID from one of the /stats/player/... endpoints. */
+async function fetchPlayer(
+	path: string,
+): Promise<{ uuid: string | null; name: string; hours: number } | null> {
 	const response = await serverApiFetch(path, { revalidate: 60 });
 	if (!response.ok) return null;
 	const stats = (await response.json()) as unknown;
@@ -153,17 +156,22 @@ async function fetchPlayer(path: string): Promise<LinkedPlayer | null> {
 	}
 	const hours = Number.parseFloat(String(stats["Hours Played"] ?? "0"));
 	return {
+		uuid: findUuid(stats),
 		name: stats["Player Name"],
 		hours: Number.isNaN(hours) ? 0 : hours,
 	};
 }
 
-/** Looks a player up by in-game name; used by the dev-only Кабінет test page. */
-export const getPlayerByName = async (
+/** Resolves a Minecraft nickname to its UUID and canonical name via the game API. */
+export const resolvePlayerByName = async (
 	name: string,
-): Promise<LinkedPlayer | null> => {
+): Promise<{ uuid: string; name: string } | null> => {
 	try {
-		return await fetchPlayer(`/stats/player/name/${encodeURIComponent(name)}`);
+		const player = await fetchPlayer(
+			`/stats/player/name/${encodeURIComponent(name)}`,
+		);
+		if (!player?.uuid) return null;
+		return { uuid: player.uuid, name: player.name };
 	} catch {
 		return null;
 	}

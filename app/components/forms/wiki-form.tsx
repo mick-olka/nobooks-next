@@ -1,36 +1,61 @@
 "use client";
 
-import { useState } from "react";
-import { parseEditorList } from "@/app/auth/page-access";
-import { SafeMarkdown } from "@/app/components/ui";
+import { useState, useTransition } from "react";
+import toast from "react-hot-toast";
 import {
-	type WikiPage,
-	type WikiPageFormData,
-	WikiPageType,
-} from "@/app/types";
+	canHaveOwners,
+	editorDisplayName,
+	parseEditorList,
+} from "@/app/auth/page-access";
+import { SafeMarkdown } from "@/app/components/ui";
+import type { WikiPage, WikiPageFormData } from "@/app/types";
+
+function isRedirectError(err: unknown): boolean {
+	return (
+		typeof err === "object" &&
+		err !== null &&
+		"digest" in err &&
+		typeof (err as { digest?: unknown }).digest === "string" &&
+		(err as { digest: string }).digest.startsWith("NEXT_REDIRECT")
+	);
+}
 
 export const WikiPageForm = ({
 	handleSubmitAction,
 	pageData,
+	canEditEditors = false,
 }: {
-	handleSubmitAction: (formData: WikiPageFormData) => void;
+	handleSubmitAction: (formData: WikiPageFormData) => void | Promise<void>;
 	pageData: WikiPage;
+	canEditEditors?: boolean;
 }) => {
 	const [content, setContent] = useState(pageData.content);
 	const [title, setTitle] = useState(pageData.title);
 	const [urlName, setUrlName] = useState(pageData.url_name);
-	const [editors, setEditors] = useState((pageData.editors ?? []).join("\n"));
-	const isRegion = pageData.type === WikiPageType.REGION;
+	const [editors, setEditors] = useState(
+		(pageData.editors ?? []).map(editorDisplayName).join("\n"),
+	);
+	const [pending, startTransition] = useTransition();
+	const showEditors = canEditEditors && canHaveOwners(pageData.type);
 
 	const handleSubmit = () => {
-		handleSubmitAction({
-			title,
-			content,
-			id: pageData.id,
-			userId: pageData.last_modified_by,
-			url_name: urlName,
-			type: pageData.type,
-			...(isRegion && { editors: parseEditorList(editors) }),
+		startTransition(async () => {
+			try {
+				await handleSubmitAction({
+					title,
+					content,
+					id: pageData.id,
+					userId: pageData.last_modified_by,
+					url_name: urlName,
+					type: pageData.type,
+					...(showEditors && { editors: parseEditorList(editors) }),
+				});
+			} catch (err) {
+				if (isRedirectError(err)) throw err;
+				toast.error(
+					err instanceof Error ? err.message : "Не вдалося зберегти сторінку",
+				);
+			}
 		});
 	};
 
@@ -61,18 +86,19 @@ export const WikiPageForm = ({
 				</div>
 			</div>
 
-			{isRegion && (
+			{showEditors && (
 				<label className="flex max-w-xs flex-col gap-1">
 					<span>Редактори</span>
 					<textarea
 						name="editors"
 						value={editors}
 						onChange={(e) => setEditors(e.target.value)}
-						placeholder="Нік у Minecraft, по одному в рядку"
+						placeholder="Нік у Minecraft (або Discord ID), по одному в рядку"
 						className="textarea textarea-bordered min-h-20"
 					/>
 					<span className="text-sm text-base-content/70">
-						Ці гравці зможуть міняти назву й текст сторінки.
+						Ці гравці зможуть міняти назву й текст сторінки (прив'язуються за
+						UUID і Discord ID).
 					</span>
 				</label>
 			)}
@@ -91,8 +117,13 @@ export const WikiPageForm = ({
 				</div>
 			</div>
 
-			<button className="btn btn-primary" type="button" onClick={handleSubmit}>
-				Зберегти
+			<button
+				className="btn btn-primary"
+				type="button"
+				disabled={pending}
+				onClick={handleSubmit}
+			>
+				{pending ? "Зберігаю…" : "Зберегти"}
 			</button>
 		</div>
 	);

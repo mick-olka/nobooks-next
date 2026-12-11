@@ -63,7 +63,7 @@ The old `app/utils/services/markdown-service.ts` is deleted; wiki CRUD now lives
 
 Knowledge-base content that's actually editable in-app is rows in the Supabase **`wiki_pages`** table, discriminated by `type` (`WikiPageType`: `region` / `wiki` / `feature` / `rule` / `history` / `faq` — see `app/types/wiki-pages.ts`). `/regions`, `/history`, `/features`, and `/wiki/[id]` read `wiki_pages` — the first three via `getCachedWikiPages(type)`, `/wiki/[id]` via `getCachedWikiPageByUrlName()` (both in `app/lib/data/wiki-cache.ts`); `/wiki/[id]` looks pages up by **`url_name`** (a slug), not the numeric id.
 
-**`/faq` and `/rules` do NOT read `wiki_pages`** — they read local Markdown/data files: `/faq` reads `app/faq/data/*.md` directly off disk (`readdirSync`/`readFileSync` in `app/faq/page.tsx`) and parses them on the server with `parseFaq()` (`app/faq/parse.ts`); `/rules` reads the static array in `app/rules/data.ts`. Don't assume these two routes hit the database — but note `/features` (despite the similarly-named `app/features/data/*.md` files, which are unused dead weight) does read `wiki_pages` like `/regions` and `/history`.
+**`/faq` and `/rules` do NOT read `wiki_pages`** — they read local Markdown/data files: `/faq` reads `app/faq/data/*.md` directly off disk (`readdirSync`/`readFileSync` in `app/faq/page.tsx`) and parses them on the server with `parseFaq()` (`app/faq/parse.ts`); `/rules` reads the static array in `app/rules/data.ts`. Don't assume these two routes hit the database — `/features` does read `wiki_pages` like `/regions` and `/history`.
 
 Public reads of `wiki_pages` are cached via `app/lib/data/wiki-cache.ts` using `unstable_cache` (tag `"wiki"`, `revalidate: 300`) against the **cookieless** `createPublicClient()` (not the per-request cookie-bound server client — using the user-scoped client here would leak cache across sessions). The cache is invalidated with `revalidateTag(WIKI_TAG, { expire: 0 })` whenever a wiki page is created/updated/deleted (`app/actions/wiki.ts`) and after a successful Telegram news sync (`app/api/telegram-news-sync/route.ts`).
 
@@ -77,15 +77,15 @@ Page content is Markdown, rendered via `<SafeMarkdown>` (`app/components/ui/safe
 ### Security
 
 - RLS is enabled on `wiki_pages` via `supabase/migrations/0001_wiki_pages_rls.sql`: public `select`, `insert`/`update`/`delete` restricted to `admin`/`moderator` (via `get_user_role()`).
-- Mutations are also gated server-side: create and delete call `requireRole(UserRole.ADMIN, UserRole.MODERATOR)`, and the full update checks the same roles through `getViewer()`, so RLS is defense-in-depth, not the only gate. The one exception is the settlement-owner save (below).
+- Mutations are also gated server-side: create, update, and delete call `requireRole(UserRole.ADMIN, UserRole.MODERATOR)`, and `editors` updates are restricted to `admin` only, so RLS is defense-in-depth, not the only gate. The one exception is the settlement-owner save (below).
 - `next.config.ts` sets baseline security headers on every response (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Strict-Transport-Security`).
 - Markdown is sanitized on render (see `<SafeMarkdown>` above) even though raw HTML is accepted as input.
 
 ### Settlement owners
 
-- A `region` page can have owners: Minecraft nicknames in the `editors text[]` column (`supabase/migrations/0004_wiki_pages_editors.sql`). Admins set them in the "Редактори" field of the edit form.
-- `app/auth/page-access.ts` holds the pure rules (`pageAccess()` → `"full"` for admin/moderator, `"owner"` for a listed player). `app/auth/viewer.ts` (server-only) resolves the viewer and asks the game API for their nickname via `getDiscordId()` → `getLinkedPlayer()`, only when it could matter.
-- Owners get `OwnerPageForm` (title and content only, no delete). `updateOwnPageAction` re-checks access on a fresh copy of the page and writes with the service-role client, because RLS can't see the game account link. Needs `SUPABASE_SERVICE_ROLE_KEY` in production.
+- A `region` page can have owners in the `editors text[]` column (`supabase/migrations/0004_wiki_pages_editors.sql`). Admins enter Minecraft nicknames (or Discord IDs) in the "Редактори" field; on save, the server resolves and stores structured entries (`discord:<id>|uuid:<uuid>|<name>` or `uuid:<uuid>|<name>`) while the UI displays clean player names.
+- `app/auth/page-access.ts` holds the pure rules (`canHaveOwners()`, `isPageEditor()`, `pageAccess()` → `"full"` for admin/moderator, `"owner"` for a matched player). Matching uses the immutable Discord ID when bound, otherwise the Minecraft UUID from the game API — never raw nicknames (since offline-mode UUIDs and names can change). `app/auth/viewer.ts` (server-only) resolves the viewer's Discord ID and linked UUID via `getDiscordId()` → `getLinkedPlayer()`, only when it could matter.
+- Owners get `OwnerPageForm` (title and content only, no delete). `updateOwnPageAction` re-checks access on a fresh copy of the page, upgrades UUID-only entries to also bind the viewer's immutable Discord ID, and writes with the service-role client, because RLS can't see the game account link. Needs `SUPABASE_SERVICE_ROLE_KEY` in production.
 
 ### Awards 2026 (/awards)
 

@@ -3,11 +3,11 @@ import { Geist_Mono, Geologica } from "next/font/google";
 import "./globals.css";
 import { AnimatePresence } from "framer-motion";
 import { Toaster } from "react-hot-toast";
-import { getUser } from "./auth";
-import { LayoutFooter, LayoutHeader } from "./components";
-import { SeasonEffects } from "./components/season";
-import { getActiveSeason } from "./lib/data/site-settings";
-import { constants } from "./utils";
+import { getUser } from "@/app/auth";
+import { LayoutFooter, LayoutHeader } from "@/app/components";
+import { SeasonEffects } from "@/app/components/season";
+import { getActiveSeason } from "@/app/lib/data/site-settings";
+import { constants } from "@/app/utils";
 
 const bodyFont = Geologica({
 	variable: "--font-body",

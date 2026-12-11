@@ -1,5 +1,5 @@
-import { TEAM } from "@/app/components/home/team";
-import { PlayerHead } from "@/app/components/ui/player-head";
+import { TEAM } from "@/app/components/home";
+import { PlayerHead } from "@/app/components/ui";
 import {
 	ASCENDING_STATS,
 	displayStat,
