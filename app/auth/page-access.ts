@@ -71,6 +71,28 @@ export function formatEditorEntry(entry: ParsedEditor): string {
 	return parts.join("|");
 }
 
+export type VoterRow = {
+	discord_id: string;
+	minecraft_name: string | null;
+};
+
+/**
+ * The Discord ID of the one voter with this Minecraft name, ignoring case.
+ * Compares exact strings in code: a SQL LIKE would read "_" in names as a
+ * wildcard and could bind another player's Discord ID. No match or more
+ * than one match → undefined.
+ */
+export function findVoterDiscordId(
+	voters: readonly VoterRow[],
+	name: string,
+): string | undefined {
+	const key = name.trim().toLowerCase();
+	const matches = voters.filter(
+		(voter) => voter.minecraft_name?.trim().toLowerCase() === key,
+	);
+	return matches.length === 1 ? matches[0].discord_id : undefined;
+}
+
 /** Human-readable Minecraft nickname (or ID fallback) for UI display. */
 export function editorDisplayName(raw: string): string {
 	return parseEditorEntry(raw).name;

@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/app/auth";
 import { SITE_SETTINGS_TAG } from "@/app/lib/data/site-settings";
-import { AppError } from "@/app/lib/errors";
+import type { ActionError } from "@/app/lib/errors";
 import { SEASON_SETTINGS, type SeasonSetting } from "@/app/lib/season";
 import { UserRole } from "@/app/types";
 import { createClient } from "@/app/utils/supabase/server";
@@ -13,10 +13,10 @@ const seasonSchema = z.enum(SEASON_SETTINGS);
 
 export async function setSeasonAction(
 	rawSetting: SeasonSetting,
-): Promise<{ setting: SeasonSetting }> {
+): Promise<{ setting: SeasonSetting } | ActionError> {
 	const parsed = seasonSchema.safeParse(rawSetting);
 	if (!parsed.success) {
-		throw new AppError("Некоректне значення сезону");
+		return { error: "Некоректне значення сезону" };
 	}
 	const setting = parsed.data;
 
@@ -32,7 +32,8 @@ export async function setSeasonAction(
 	);
 
 	if (error) {
-		throw new AppError(`Не вдалося зберегти сезон: ${error.message}`);
+		console.error("Season save failed", error);
+		return { error: `Не вдалося зберегти сезон: ${error.message}` };
 	}
 
 	revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });

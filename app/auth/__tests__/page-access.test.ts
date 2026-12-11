@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	canHaveOwners,
 	editorDisplayName,
+	findVoterDiscordId,
 	formatEditorEntry,
 	isPageEditor,
 	pageAccess,
@@ -162,5 +163,35 @@ describe("pageAccess", () => {
 			}),
 		).toBeNull();
 		expect(pageAccess(town, null, null)).toBeNull();
+	});
+});
+
+describe("findVoterDiscordId", () => {
+	const voters = [
+		{ discord_id: "111111111111111111", minecraft_name: "EgoXVirsum" },
+		{ discord_id: "222222222222222222", minecraft_name: "Ego_Virsum" },
+		{ discord_id: "333333333333333333", minecraft_name: "Shurachmur" },
+		{ discord_id: "444444444444444444", minecraft_name: null },
+	];
+
+	it("matches the exact name, ignoring case", () => {
+		expect(findVoterDiscordId(voters, "shurachmur")).toBe("333333333333333333");
+		expect(findVoterDiscordId(voters, "Ego_Virsum")).toBe("222222222222222222");
+	});
+
+	it("treats _ and % as plain characters, not wildcards", () => {
+		expect(findVoterDiscordId(voters, "Ego%")).toBeUndefined();
+		const withoutExact = voters.filter(
+			(v) => v.minecraft_name !== "Ego_Virsum",
+		);
+		expect(findVoterDiscordId(withoutExact, "Ego_Virsum")).toBeUndefined();
+	});
+
+	it("returns nothing when the name is not unique", () => {
+		const twice = [
+			...voters,
+			{ discord_id: "555555555555555555", minecraft_name: "SHURACHMUR" },
+		];
+		expect(findVoterDiscordId(twice, "Shurachmur")).toBeUndefined();
 	});
 });

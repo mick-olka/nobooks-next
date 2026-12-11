@@ -6,6 +6,7 @@ import { z } from "zod";
 import { ownerEditSchema, parseWikiPageInput } from "@/app/actions/wiki-schema";
 import {
 	canHaveOwners,
+	findVoterDiscordId,
 	formatEditorEntry,
 	getPageAccess,
 	getViewer,
@@ -14,6 +15,7 @@ import {
 	parseEditorEntry,
 	requireRole,
 	upgradeEditorWithDiscordId,
+	type VoterRow,
 } from "@/app/auth";
 import { getLinkedPlayer, resolvePlayerByName } from "@/app/lib/data/stats";
 import {
@@ -23,9 +25,14 @@ import {
 	updateWikiPage,
 } from "@/app/lib/data/wiki";
 import { WIKI_TAG } from "@/app/lib/data/wiki-cache";
-import { AppError } from "@/app/lib/errors";
+import type { ActionError } from "@/app/lib/errors";
 import { createServiceClient } from "@/app/lib/supabase/service";
-import { UserRole, type WikiPageDTO, type WikiPageFormData } from "@/app/types";
+import {
+	UserRole,
+	type WikiPage,
+	type WikiPageDTO,
+	type WikiPageFormData,
+} from "@/app/types";
 import { createClient } from "@/app/utils/supabase/server";
 
 /**
@@ -36,8 +43,8 @@ import { createClient } from "@/app/utils/supabase/server";
 async function resolveEditorsForSave(
 	inputs: string[],
 	existingEditors: string[],
-): Promise<string[]> {
-	if (inputs.length === 0) return [];
+): Promise<{ editors: string[] } | ActionError> {
+	if (inputs.length === 0) return { editors: [] };
 
 	const existingByName = new Map<string, ReturnType<typeof parseEditorEntry>>();
 	const existingByDiscord = new Map<
@@ -51,6 +58,19 @@ async function resolveEditorsForSave(
 	}
 
 	const service = createServiceClient();
+	// Loaded once, on the first nickname that needs it.
+	let voters: VoterRow[] | undefined;
+	const loadVoters = async (): Promise<VoterRow[]> => {
+		if (voters) return voters;
+		voters = [];
+		if (!service) return voters;
+		const { data, error } = await service
+			.from("awards_voters")
+			.select("discord_id, minecraft_name");
+		if (error) console.error("Editors: failed to load awards_voters", error);
+		voters = data ?? [];
+		return voters;
+	};
 	const resolved: string[] = [];
 
 	for (const rawInput of inputs) {
@@ -83,20 +103,15 @@ async function resolveEditorsForSave(
 		const player = await resolvePlayerByName(value);
 		let discordId = prev?.discordId;
 
-		if (!discordId && service) {
-			const { data: voter } = await service
-				.from("awards_voters")
-				.select("discord_id")
-				.ilike("minecraft_name", player?.name ?? value)
-				.maybeSingle();
-			if (voter?.discord_id) discordId = voter.discord_id;
+		if (!discordId) {
+			discordId = findVoterDiscordId(await loadVoters(), player?.name ?? value);
 		}
 
 		const uuid = player?.uuid ?? prev?.uuid;
 		if (!discordId && !uuid) {
-			throw new AppError(
-				`Гравця «${value}» не знайдено в API сервера. Перевір нік або вкажи Discord ID.`,
-			);
+			return {
+				error: `Гравця «${value}» не знайдено в API сервера. Перевір нік або вкажи Discord ID.`,
+			};
 		}
 
 		resolved.push(
@@ -108,38 +123,51 @@ async function resolveEditorsForSave(
 		);
 	}
 
-	return resolved;
+	return { editors: resolved };
 }
 
-export async function updateWikiPageAction(formData: WikiPageFormData) {
+const SAVE_FAILED = "Не вдалося зберегти сторінку";
+
+export async function updateWikiPageAction(
+	formData: WikiPageFormData,
+): Promise<ActionError | undefined> {
 	const user = await requireRole(UserRole.ADMIN, UserRole.MODERATOR);
 	const supabase = await createClient();
 
-	let resolvedEditors: string[] | undefined;
-	if (user.user_role === UserRole.ADMIN && canHaveOwners(formData.type)) {
-		const { data: current } = await supabase
-			.from("wiki_pages")
-			.select("editors")
-			.eq("id", formData.id)
-			.maybeSingle();
-		resolvedEditors = await resolveEditorsForSave(
-			formData.editors ?? [],
-			current?.editors ?? [],
-		);
+	let urlName: string;
+	try {
+		let resolvedEditors: string[] | undefined;
+		if (user.user_role === UserRole.ADMIN && canHaveOwners(formData.type)) {
+			const { data: current } = await supabase
+				.from("wiki_pages")
+				.select("editors")
+				.eq("id", formData.id)
+				.maybeSingle();
+			const result = await resolveEditorsForSave(
+				formData.editors ?? [],
+				current?.editors ?? [],
+			);
+			if ("error" in result) return result;
+			resolvedEditors = result.editors;
+		}
+
+		const body = parseWikiPageInput({
+			title: formData.title,
+			content: formData.content,
+			last_modified_by: user.id,
+			url_name: formData.url_name,
+			type: formData.type,
+			...(resolvedEditors !== undefined && { editors: resolvedEditors }),
+		});
+
+		urlName = (await updateWikiPage(supabase, formData.id, body)).url_name;
+	} catch (error) {
+		console.error("Wiki page save failed", error);
+		return { error: SAVE_FAILED };
 	}
 
-	const body = parseWikiPageInput({
-		title: formData.title,
-		content: formData.content,
-		last_modified_by: user.id,
-		url_name: formData.url_name,
-		type: formData.type,
-		...(resolvedEditors !== undefined && { editors: resolvedEditors }),
-	});
-
-	const updated = await updateWikiPage(supabase, formData.id, body);
 	revalidateTag(WIKI_TAG, { expire: 0 });
-	redirect(`/wiki/${updated.url_name}`);
+	redirect(`/wiki/${urlName}`);
 }
 
 /**
@@ -153,14 +181,26 @@ export async function updateOwnPageAction(input: {
 	url_name: string;
 	title: string;
 	content: string;
-}) {
+}): Promise<ActionError | undefined> {
 	const viewer = await getViewer();
 	if (!viewer) redirect("/login");
-	const { url_name, title, content } = ownerEditSchema.parse(input);
+	const parsed = ownerEditSchema.safeParse(input);
+	if (!parsed.success) return { error: "Перевір назву й текст сторінки" };
+	const { url_name, title, content } = parsed.data;
 
 	const service = createServiceClient();
-	if (!service) throw new AppError("SUPABASE_SERVICE_ROLE_KEY is not set");
-	const page = await getWikiPageByUrlName(service, url_name);
+	if (!service) {
+		console.error("Owner page save: SUPABASE_SERVICE_ROLE_KEY is not set");
+		return { error: SAVE_FAILED };
+	}
+	let page: WikiPage;
+	try {
+		page = await getWikiPageByUrlName(service, url_name);
+	} catch (error) {
+		console.error("Owner page save: failed to load the page", error);
+		return { error: SAVE_FAILED };
+	}
+	// redirect() throws, so it stays outside the try blocks.
 	if (!(await getPageAccess(page))) redirect("/");
 
 	const identity = await getViewerIdentity();
@@ -183,7 +223,10 @@ export async function updateOwnPageAction(input: {
 			...(upgradedEditors && { editors: upgradedEditors }),
 		})
 		.eq("id", page.id);
-	if (error) throw new AppError("Failed to save the page", { cause: error });
+	if (error) {
+		console.error("Owner page save failed", error);
+		return { error: SAVE_FAILED };
+	}
 
 	revalidateTag(WIKI_TAG, { expire: 0 });
 	redirect(`/wiki/${page.url_name}`);

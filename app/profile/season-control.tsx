@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import toast from "react-hot-toast";
 import { setSeasonAction } from "@/app/actions/season";
@@ -39,14 +39,18 @@ export const SeasonControl = ({ initialSetting, activeSeason }: Props) => {
 		setSetting(next);
 		startTransition(async () => {
 			try {
-				await setSeasonAction(next);
+				const result = await setSeasonAction(next);
+				if ("error" in result) {
+					setSetting(prev);
+					toast.error(result.error);
+					return;
+				}
 				toast.success("Сезон сайту оновлено");
 				router.refresh();
 			} catch (err) {
+				unstable_rethrow(err);
 				setSetting(prev);
-				toast.error(
-					err instanceof Error ? err.message : "Не вдалося змінити сезон",
-				);
+				toast.error("Не вдалося змінити сезон");
 			}
 		});
 	};

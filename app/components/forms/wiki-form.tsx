@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 import toast from "react-hot-toast";
 import {
@@ -8,24 +9,17 @@ import {
 	parseEditorList,
 } from "@/app/auth/page-access";
 import { SafeMarkdown } from "@/app/components/ui";
+import type { ActionError } from "@/app/lib/errors";
 import type { WikiPage, WikiPageFormData } from "@/app/types";
-
-function isRedirectError(err: unknown): boolean {
-	return (
-		typeof err === "object" &&
-		err !== null &&
-		"digest" in err &&
-		typeof (err as { digest?: unknown }).digest === "string" &&
-		(err as { digest: string }).digest.startsWith("NEXT_REDIRECT")
-	);
-}
 
 export const WikiPageForm = ({
 	handleSubmitAction,
 	pageData,
 	canEditEditors = false,
 }: {
-	handleSubmitAction: (formData: WikiPageFormData) => void | Promise<void>;
+	handleSubmitAction: (
+		formData: WikiPageFormData,
+	) => Promise<ActionError | undefined>;
 	pageData: WikiPage;
 	canEditEditors?: boolean;
 }) => {
@@ -41,7 +35,7 @@ export const WikiPageForm = ({
 	const handleSubmit = () => {
 		startTransition(async () => {
 			try {
-				await handleSubmitAction({
+				const result = await handleSubmitAction({
 					title,
 					content,
 					id: pageData.id,
@@ -50,11 +44,10 @@ export const WikiPageForm = ({
 					type: pageData.type,
 					...(showEditors && { editors: parseEditorList(editors) }),
 				});
+				if (result) toast.error(result.error);
 			} catch (err) {
-				if (isRedirectError(err)) throw err;
-				toast.error(
-					err instanceof Error ? err.message : "Не вдалося зберегти сторінку",
-				);
+				unstable_rethrow(err);
+				toast.error("Не вдалося зберегти сторінку");
 			}
 		});
 	};

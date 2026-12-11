@@ -1,21 +1,13 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 import toast from "react-hot-toast";
 import { SafeMarkdown } from "@/app/components/ui";
+import type { ActionError } from "@/app/lib/errors";
 import type { WikiPage } from "@/app/types";
 
 type OwnerEdit = { url_name: string; title: string; content: string };
-
-function isRedirectError(err: unknown): boolean {
-	return (
-		typeof err === "object" &&
-		err !== null &&
-		"digest" in err &&
-		typeof (err as { digest?: unknown }).digest === "string" &&
-		(err as { digest: string }).digest.startsWith("NEXT_REDIRECT")
-	);
-}
 
 /** Title and text only: what a settlement's owner may change on their page. */
 export const OwnerPageForm = ({
@@ -23,7 +15,7 @@ export const OwnerPageForm = ({
 	handleSubmitAction,
 }: {
 	pageData: WikiPage;
-	handleSubmitAction: (input: OwnerEdit) => Promise<void>;
+	handleSubmitAction: (input: OwnerEdit) => Promise<ActionError | undefined>;
 }) => {
 	const [title, setTitle] = useState(pageData.title);
 	const [content, setContent] = useState(pageData.content);
@@ -32,16 +24,15 @@ export const OwnerPageForm = ({
 	const save = () =>
 		startTransition(async () => {
 			try {
-				await handleSubmitAction({
+				const result = await handleSubmitAction({
 					url_name: pageData.url_name,
 					title,
 					content,
 				});
+				if (result) toast.error(result.error);
 			} catch (err) {
-				if (isRedirectError(err)) throw err;
-				toast.error(
-					err instanceof Error ? err.message : "Не вдалося зберегти сторінку",
-				);
+				unstable_rethrow(err);
+				toast.error("Не вдалося зберегти сторінку");
 			}
 		});
 
