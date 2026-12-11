@@ -9,7 +9,19 @@
 }
 
 body {
-	font-family: "Minecraft", sans-serif;
+	font-family: var(--font-body), system-ui, sans-serif;
+}
+
+/* Pixel font as an accent: logo, headings, the start button and awards.
+   Headings inside Markdown content stay in the body font. */
+h1,
+h2,
+.font-minecraft {
+	font-family: "Minecraft", var(--font-body), sans-serif;
+}
+
+.markdown h2 {
+	font-family: inherit;
 }
 
 .markdown > *:not(h1) {
@@ -49,6 +61,21 @@ body {
 	margin: 1rem 0;
 }
 
+.markdown {
+	line-height: 1.65;
+	overflow-wrap: anywhere;
+}
+
+.markdown a {
+	color: var(--color-accent);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.markdown a:hover {
+	text-decoration-thickness: 2px;
+}
+
 details > summary {
 	list-style: none;
 	display: flex;
@@ -75,26 +102,73 @@ details > summary::-webkit-details-marker {
 	}
 }
 
-.sb-night {
-	background-image:
-		linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.5)),
-		url("/images/village-night.png");
+/* Seasonal surface tints (keeps the signature #00D3BB mint-teal accent intact) */
+html[data-season="winter"] {
+	--color-base-100: oklch(24.5% 0.022 248);
+	--color-base-200: oklch(22.3% 0.02 248);
+	--color-base-300: oklch(20% 0.018 248);
 }
 
-.sb-day {
-	background-image:
-		linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.9)),
-		url("/images/village-day.png");
+html[data-season="spring"] {
+	--color-base-100: oklch(25.5% 0.016 270);
+	--color-base-200: oklch(23.4% 0.014 270);
+	--color-base-300: oklch(21.3% 0.012 270);
 }
 
-.sb-evening {
-	background-image:
-		linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.9)),
-		url("/images/village-evening.png");
+@keyframes mc-light-pulse {
+	0%,
+	100% {
+		opacity: 0.78;
+	}
+	50% {
+		opacity: 1;
+	}
 }
 
-.sb-morning {
-	background-image:
-		linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.9)),
-		url("/images/village-morning.png");
+.mc-light-pulse {
+	animation: mc-light-pulse 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mc-light-pulse {
+		animation: none;
+	}
+}
+
+@keyframes sakura-sway {
+	0%,
+	100% {
+		rotate: -2deg;
+	}
+	50% {
+		rotate: 2deg;
+	}
+}
+
+.sakura-sway {
+	transform-origin: top center;
+	animation: sakura-sway 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sakura-sway {
+		animation: none;
+	}
+}
+
+.flower-sway {
+	transform-origin: bottom center;
+	animation: sakura-sway 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.flower-sway {
+		animation: none;
+	}
+}
+
+html[data-season="autumn"] {
+	--color-base-100: oklch(25% 0.015 55);
+	--color-base-200: oklch(22.9% 0.013 55);
+	--color-base-300: oklch(20.8% 0.011 55);
 }

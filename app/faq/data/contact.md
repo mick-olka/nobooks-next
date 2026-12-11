@@ -1,5 +1,5 @@
 how-to-contact |
 
-# ❓ Як зв’язатися з адміністраторами? |
+# Як зв’язатися з адміністраторами? |
 
-💬 Зв’язатися з адміністраторами можна через Telegram або Discord. Посилання знаходяться внизу сторінки.
+Пиши в наш [Discord](https://discord.gg/WrzV6BvEQD) або в Telegram [@froggyfroggs](https://t.me/froggyfroggs).

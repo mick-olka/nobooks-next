@@ -20,6 +20,7 @@ export type Database = {
 					created_by: string;
 					last_modified_by: string;
 					type: string;
+					editors: string[];
 				};
 				Insert: {
 					id?: string;
@@ -31,6 +32,7 @@ export type Database = {
 					last_modified_by?: string;
 					created_at?: string;
 					updated_at?: string;
+					editors?: string[];
 				};
 				Update: {
 					title?: string;
@@ -39,6 +41,7 @@ export type Database = {
 					type?: string;
 					last_modified_by?: string;
 					updated_at?: string;
+					editors?: string[];
 				};
 				Relationships: [];
 			};
@@ -73,6 +76,23 @@ export type Database = {
 				};
 				Update: {
 					nominee_id?: string;
+					updated_at?: string;
+				};
+				Relationships: [];
+			};
+			site_settings: {
+				Row: {
+					key: string;
+					value: string;
+					updated_at: string;
+				};
+				Insert: {
+					key: string;
+					value: string;
+					updated_at?: string;
+				};
+				Update: {
+					value?: string;
 					updated_at?: string;
 				};
 				Relationships: [];

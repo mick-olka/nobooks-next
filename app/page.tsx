@@ -1,94 +1,48 @@
-import Image from "next/image";
-import Link from "next/link";
+import { NewsPane, PageTransitionWrapper } from "@/app/components";
 import {
-	IpContainer,
-	NewsPane,
-	PageTransitionWrapper,
-	PlayerCounter,
-	SocialButtons,
-} from "@/app/components";
-import { constants } from "./utils";
-
-// Time periods configuration for hero background
-const TIME_PERIODS = {
-	MORNING: { start: 6, end: 12, className: "sb-morning" },
-	DAY: { start: 12, end: 18, className: "sb-day" },
-	EVENING: { start: 18, end: 21, className: "sb-evening" },
-	NIGHT: { start: 21, end: 6, className: "sb-night" },
-} as const;
-
-/**
- * Determines the current time period based on the hour
- */
-function getCurrentTimePeriod(hour: number): string {
-	if (hour >= TIME_PERIODS.MORNING.start && hour < TIME_PERIODS.MORNING.end) {
-		return TIME_PERIODS.MORNING.className;
-	}
-	if (hour >= TIME_PERIODS.DAY.start && hour < TIME_PERIODS.DAY.end) {
-		return TIME_PERIODS.DAY.className;
-	}
-	if (hour >= TIME_PERIODS.EVENING.start && hour < TIME_PERIODS.EVENING.end) {
-		return TIME_PERIODS.EVENING.className;
-	}
-	// Night period (21-23 and 0-5)
-	return TIME_PERIODS.NIGHT.className;
-}
+	HeroBackground,
+	HeroJoin,
+	HomeLeaderboard,
+	HomePitch,
+	HomeShowcase,
+	HomeSupport,
+	HomeTeam,
+	ScrollHint,
+} from "@/app/components/home";
+import { SeasonalEdge } from "@/app/components/season";
+import { getActiveSeason } from "@/app/lib/data/site-settings";
+import AwardsBanner from "@/features/awards/AwardsBanner";
 
 export default async function Home() {
-	const currentHour = new Date().getHours();
-	const timeBasedClass = getCurrentTimePeriod(currentHour);
-
+	const season = await getActiveSeason();
 	return (
 		<PageTransitionWrapper>
-			<div
-				className={`hero min-h-[calc(100vh-264px)] bg-base-200 font-minecraft ${timeBasedClass}`}
-			>
-				<div className="hero-content flex-col lg:flex-row">
-					<Image
-						src="/images/bg1.png"
-						alt="noboobs"
-						className="max-w-md rounded-lg shadow-2xl w-full"
-						width={1024}
-						height={1024}
-					/>
-					<div className="flex flex-col items-center sm:items-start">
-						<h1 className="text-3xl font-bold sm:text-5xl">
+			<div className="hero relative min-h-[calc(100svh-4rem)] overflow-hidden bg-neutral-950">
+				<HeroBackground />
+				<div className="hero-content relative z-10 w-full flex-col gap-8 py-16 text-center">
+					<div className="flex flex-col items-center gap-3">
+						<h1 className="text-3xl font-bold [text-shadow:0_2px_4px_rgb(0_0_0/0.8),0_0_24px_rgb(0_0_0/0.6)] sm:text-5xl">
 							Вітаємо на&nbsp;сервері no&nbsp;boobs
 						</h1>
-						<p className="py-1 mx-auto">
-							Український ванільний+ Майнкрафт сервер для Java та Bedrock
-							гравців
+						<p className="text-zinc-300 [text-shadow:0_1px_2px_rgb(0_0_0/0.95),0_0_12px_rgb(0_0_0/0.8)] sm:text-lg">
+							Український ванільний+ сервер для Java і&nbsp;Bedrock.
+							Безкоштовно.
 						</p>
-						<div className="p-3 my-2 rounded-box border border-base-content/10 bg-base-300/85 backdrop-blur-sm mx-auto text-center shadow-lg">
-							<div className="text-center">
-								<PlayerCounter
-									format="Поточний онлайн: {online}"
-									refreshRate={6000}
-								/>
-								{/* <b>Ведуться технічні роботи - сервер скоро повернеться</b> */}
-							</div>
-							<div className="flex flex-col items-center gap-2 mt-2">
-								<div className="flex items-center justify-center gap-2 mb-4 relative">
-									<span className="text-center">Java:</span>
-									<IpContainer ip={constants.JAVA_IP} />
-									<Link
-										className="text-sm text-base-content/60 underline hover:text-base-content absolute top-7 right-0"
-										href="/start/java"
-									>
-										<p>Проблеми з підключенням?</p>
-									</Link>
-								</div>
-								<div className="flex items-center justify-center gap-0 flex-wrap sm:gap-2">
-									<span className="text-center">Bedrock:</span>
-									<IpContainer ip={constants.BEDROCK_IP} />
-								</div>
-							</div>
-						</div>
-						<SocialButtons />
+					</div>
+					<HeroJoin />
+					<div className="w-full max-w-md">
+						<AwardsBanner />
 					</div>
 				</div>
+				<ScrollHint target="pitch" />
+				<SeasonalEdge season={season} placement="inside" />
 			</div>
+			<HomePitch />
+			<HomeShowcase />
 			<NewsPane />
+			<HomeLeaderboard />
+			<HomeTeam />
+			<HomeSupport />
 		</PageTransitionWrapper>
 	);
 }

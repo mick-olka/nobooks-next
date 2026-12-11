@@ -8,6 +8,12 @@ export class AppError extends Error {
 	}
 }
 
+/**
+ * What a Server Action returns when it fails. Return it, do not throw:
+ * production builds hide the message of a thrown error from the client.
+ */
+export type ActionError = { error: string };
+
 export class NotFoundError extends AppError {
 	constructor(resource: string) {
 		super(`Not found: ${resource}`);

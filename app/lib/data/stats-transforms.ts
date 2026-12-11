@@ -2,11 +2,17 @@ import type { StatsData } from "@/app/types";
 
 type Scores = Record<string, Record<string, string>>;
 
+/** Deaths per hour from /stats/metrics/death_rate; lower is better. */
+export const DEATH_RATE_STAT = "Найменше смертей за годину";
+
+/** Stats where the smallest value takes first place. */
+export const ASCENDING_STATS = new Set([DEATH_RATE_STAT]);
+
 export const SCORES_TRANSLATE: Record<string, string> = {
 	"Hours Played": "Зіграно годин",
 	"Hours Since Last Death": "Остання смерть (годин тому)",
 	Deaths: "Найбільше смертей",
-	"Least Deaths": "Найменше смертей",
+	"Death Rate": DEATH_RATE_STAT,
 	// "Blocks Placed": "Поставлено блоків (шт.)",
 	"Damage Dealt": "Завдано шкоди",
 	"Damage Taken": "Отримано шкоди",
@@ -104,19 +110,6 @@ export function convertDistances(source: Scores, target: Scores): void {
 	}
 }
 
-export function deriveLeastDeaths(scores: Scores): void {
-	const deaths = scores.Deaths;
-	if (!deaths) return;
-	const rows = Object.entries(deaths)
-		.map(([player, raw]) => ({ player, deaths: Number.parseInt(raw, 10) }))
-		.filter((r) => !Number.isNaN(r.deaths))
-		.sort((a, b) => a.deaths - b.deaths);
-	if (rows.length === 0) return;
-	const out: Record<string, string> = {};
-	for (const { player, deaths: d } of rows) out[player] = String(d);
-	scores["Least Deaths"] = out;
-}
-
 export function translateScoreKeys(scores: Scores): Scores {
 	return Object.fromEntries(
 		Object.entries(SCORES_TRANSLATE).map(([en, uk]) => [uk, scores[en]]),
@@ -134,15 +127,127 @@ export function computeOnline(
 }
 
 export function buildStatsData(
-	scores: Scores,
+	rawScores: Scores,
 	onlineUuids: string[],
+	deathRate: Record<string, number> = {},
 ): StatsData {
+	const scores: Scores = { ...rawScores };
+	if (Object.keys(deathRate).length > 0) {
+		scores["Death Rate"] = Object.fromEntries(
+			Object.entries(deathRate).map(([player, rate]) => [player, String(rate)]),
+		);
+	}
 	const eligible = filterEligiblePlayers(scores);
 	const filtered = pruneToEligible(scores, eligible);
-	convertDistances(scores, filtered);
-	deriveLeastDeaths(filtered);
+	// Convert from the pruned board, so players under the cut stay out of distances too.
+	convertDistances(filtered, filtered);
 	const translated = translateScoreKeys(filtered);
 	const online = computeOnline(scores["Player UUID"] ?? {}, onlineUuids);
 	const playernames = Object.keys(scores["Player Name"] ?? {});
 	return { online, scoreboard: { scores: translated }, playernames };
+}
+
+export type RankedEntry = { player: string; value: string };
+
+/**
+ * Top players for one translated stat. Values may contain thousands
+ * separators; anything that is not a number is skipped.
+ */
+export function topPlayers(
+	scores: Scores,
+	stat: string,
+	limit = 5,
+	ascending = false,
+): RankedEntry[] {
+	const rows = Object.entries(scores[stat] ?? {})
+		.map(([player, value]) => ({
+			player,
+			value,
+			raw: Number.parseFloat(value.replace(/,/g, "")),
+		}))
+		.filter((row) => !Number.isNaN(row.raw))
+		.sort((a, b) => (ascending ? a.raw - b.raw : b.raw - a.raw));
+	return rows.slice(0, limit).map(({ player, value }) => ({ player, value }));
+}
+
+/** "1943013" → "1 943 013"; anything that is not a plain number is left alone. */
+export function formatStat(value: string): string {
+	const cleaned = value.replace(/,/g, "").trim();
+	if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return value;
+	return Number(cleaned).toLocaleString("uk-UA", { maximumFractionDigits: 2 });
+}
+
+/** The hours board lists everyone over the 8-hour cut, so it doubles as the player list. */
+export const HOURS_STAT = "Зіграно годин";
+
+const parseStat = (value: string) => Number.parseFloat(value.replace(/,/g, ""));
+
+/** The player's name as the scoreboard spells it, matched case-insensitively. */
+export function findProfileName(scores: Scores, name: string): string | null {
+	const key = name.toLowerCase();
+	return (
+		Object.keys(scores[HOURS_STAT] ?? {}).find(
+			(player) => player.toLowerCase() === key,
+		) ?? null
+	);
+}
+
+export type PlayerRank = {
+	stat: string;
+	value: string;
+	/** 1 is the highest value; ties share a place. */
+	rank: number;
+	of: number;
+};
+
+/** The player's place on every numeric stat they appear in. */
+export function playerRanks(scores: Scores, player: string): PlayerRank[] {
+	const ranks: PlayerRank[] = [];
+	for (const [stat, players] of Object.entries(scores)) {
+		if (!players) continue;
+		const own = players[player];
+		if (own === undefined) continue;
+		const value = parseStat(own);
+		if (Number.isNaN(value)) continue;
+		const values = Object.values(players)
+			.map(parseStat)
+			.filter((other) => !Number.isNaN(other));
+		const ascending = ASCENDING_STATS.has(stat);
+		const ahead = values.filter((other) =>
+			ascending ? other < value : other > value,
+		);
+		ranks.push({
+			stat,
+			value: own,
+			rank: 1 + ahead.length,
+			of: values.length,
+		});
+	}
+	return ranks;
+}
+
+/**
+ * Label, value and unit for showing a stat. Distances arrive in blocks
+ * (a block is a metre) and read better in km.
+ */
+export function displayStat(
+	stat: string,
+	value: string,
+): { label: string; value: string; unit: string } {
+	if (stat.endsWith(" (блоків)")) {
+		const km = Math.round(parseStat(value) / 100) / 10;
+		return {
+			label: stat.replace(" (блоків)", ""),
+			value: formatStat(String(km)),
+			unit: "км",
+		};
+	}
+	if (stat.endsWith(" (сек.)")) {
+		return {
+			label: stat.replace(" (сек.)", ""),
+			value: formatStat(value),
+			unit: "с",
+		};
+	}
+	return { label: stat, value: formatStat(value), unit: "" };
 }

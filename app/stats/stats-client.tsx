@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fetchStatsData } from "@/app/actions/stats";
+import { PageHeader } from "@/app/components/ui";
+import { formatStat } from "@/app/lib/data/stats-transforms";
 import type { StatsData } from "../types";
 import { HallOfFame } from "./hall-of-fame";
 
@@ -28,7 +31,14 @@ export function StatsClient({ initialData }: { initialData: StatsData }) {
 
 	return (
 		<>
-			<h1 className="text-4xl font-bold my-8 text-center">🎖️ Стіна слави 🎖️</h1>
+			<PageHeader title="Стіна слави">
+				Рекорди гравців, які награли понад 8 годин. Оновлюється щохвилини.
+				{statsData.totalHours !== undefined &&
+					` Усього на сервері награно ${formatStat(String(statsData.totalHours))} год.`}{" "}
+				<Link href="/players" className="link link-accent">
+					Усі гравці
+				</Link>
+			</PageHeader>
 			<HallOfFame data={statsData} />
 		</>
 	);

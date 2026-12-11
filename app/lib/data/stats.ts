@@ -1,10 +1,7 @@
 import "server-only";
 
 import { serverApiFetch } from "@/app/lib/data/server-api";
-import {
-	buildStatsData,
-	SCORES_TRANSLATE,
-} from "@/app/lib/data/stats-transforms";
+import { buildStatsData } from "@/app/lib/data/stats-transforms";
 import type { StatsData } from "@/app/types";
 
 const UUID_REGEX =
@@ -37,43 +34,40 @@ function findUuid(value: unknown): string | null {
 	return null;
 }
 
-function toStatsMap(value: unknown): Record<string, string> {
-	if (!isRecord(value)) {
-		return {};
+/** Extras from /stats/metrics; the page still works without them. */
+async function fetchMetric(path: string): Promise<unknown> {
+	try {
+		const response = await serverApiFetch(path, { revalidate: 60 });
+		return response.ok ? await response.json() : null;
+	} catch {
+		return null;
 	}
+}
 
-	const candidateKeys = ["stats", "scoreboard", "scores", "data"];
-	for (const key of candidateKeys) {
-		const nested = value[key];
-		if (isRecord(nested)) {
-			const nestedStats = toStatsMap(nested);
-			if (Object.keys(nestedStats).length > 0) {
-				return nestedStats;
-			}
-		}
-	}
+function readDeathRate(payload: unknown): Record<string, number> {
+	if (!isRecord(payload) || !isRecord(payload["Death Rate"])) return {};
+	return Object.fromEntries(
+		Object.entries(payload["Death Rate"]).filter(
+			(entry): entry is [string, number] => typeof entry[1] === "number",
+		),
+	);
+}
 
-	const result: Record<string, string> = {};
-	for (const [key, rawValue] of Object.entries(value)) {
-		if (
-			typeof rawValue === "string" ||
-			typeof rawValue === "number" ||
-			typeof rawValue === "boolean"
-		) {
-			const translatedKey = SCORES_TRANSLATE[key] || key;
-			result[translatedKey] = String(rawValue);
-		}
-	}
-
-	return result;
+function readTotalHours(payload: unknown): number | undefined {
+	if (!isRecord(payload)) return undefined;
+	const hours = payload["Total Hours"];
+	return typeof hours === "number" ? hours : undefined;
 }
 
 export const getPlayerStats = async (retries = 2): Promise<StatsData> => {
 	try {
-		const [statsResponse, onlineResponse] = await Promise.all([
-			serverApiFetch("/stats/all", { revalidate: 60 }),
-			serverApiFetch("/online", { revalidate: 30 }),
-		]);
+		const [statsResponse, onlineResponse, deathRate, totalHours] =
+			await Promise.all([
+				serverApiFetch("/stats/all", { revalidate: 60 }),
+				serverApiFetch("/online", { revalidate: 30 }),
+				fetchMetric("/stats/metrics/death_rate").then(readDeathRate),
+				fetchMetric("/stats/metrics/total_hours").then(readTotalHours),
+			]);
 
 		if (!statsResponse.ok) {
 			throw new Error(
@@ -93,7 +87,10 @@ export const getPlayerStats = async (retries = 2): Promise<StatsData> => {
 		>;
 		const onlineUuids = (await onlineResponse.json()) as string[];
 
-		return buildStatsData(scores, onlineUuids);
+		return {
+			...buildStatsData(scores, onlineUuids, deathRate),
+			totalHours,
+		};
 	} catch (error) {
 		console.error("Error fetching player stats:\n", error);
 
@@ -124,43 +121,58 @@ export const getPlayerStats = async (retries = 2): Promise<StatsData> => {
 	}
 };
 
-export const getPlayerIndividualStats = async (
+export type LinkedPlayer = { uuid: string; name: string; hours: number };
+
+/**
+ * The Minecraft player linked to a Discord account, or null when the account
+ * isn't linked yet (or the API is down).
+ */
+export const getLinkedPlayer = async (
 	discordId: string,
-): Promise<Record<string, string>> => {
+): Promise<LinkedPlayer | null> => {
 	try {
 		const accountResponse = await serverApiFetch(`/accounts/${discordId}`);
+		if (!accountResponse.ok) return null;
+		const uuid = findUuid(await accountResponse.json());
+		if (!uuid) return null;
 
-		if (!accountResponse.ok) {
-			throw new Error(
-				`Failed to fetch user account: ${accountResponse.status} ${accountResponse.statusText}`,
-			);
-		}
-
-		const accountData = (await accountResponse.json()) as unknown;
-		const uuid = findUuid(accountData);
-
-		if (!uuid) {
-			return {};
-		}
-
-		const statsResponse = await serverApiFetch(`/stats/${uuid}`);
-
-		if (!statsResponse.ok) {
-			throw new Error(
-				`Failed to fetch user stats: ${statsResponse.status} ${statsResponse.statusText}`,
-			);
-		}
-
-		const statsPayload = (await statsResponse.json()) as unknown;
-		const normalizedStats = toStatsMap(statsPayload);
-
-		if (Object.keys(normalizedStats).length === 0) {
-			return {};
-		}
-
-		return normalizedStats;
+		const player = await fetchPlayer(`/stats/player/uuid/${uuid}`);
+		return player ? { ...player, uuid } : null;
 	} catch (error) {
-		console.error("Error fetching player individual stats:", error);
-		return {};
+		console.error("Error loading the linked player:", error);
+		return null;
+	}
+};
+
+/** Name, hours, and optional UUID from one of the /stats/player/... endpoints. */
+async function fetchPlayer(
+	path: string,
+): Promise<{ uuid: string | null; name: string; hours: number } | null> {
+	const response = await serverApiFetch(path, { revalidate: 60 });
+	if (!response.ok) return null;
+	const stats = (await response.json()) as unknown;
+	if (!isRecord(stats) || typeof stats["Player Name"] !== "string") {
+		return null;
+	}
+	const hours = Number.parseFloat(String(stats["Hours Played"] ?? "0"));
+	return {
+		uuid: findUuid(stats),
+		name: stats["Player Name"],
+		hours: Number.isNaN(hours) ? 0 : hours,
+	};
+}
+
+/** Resolves a Minecraft nickname to its UUID and canonical name via the game API. */
+export const resolvePlayerByName = async (
+	name: string,
+): Promise<{ uuid: string; name: string } | null> => {
+	try {
+		const player = await fetchPlayer(
+			`/stats/player/name/${encodeURIComponent(name)}`,
+		);
+		if (!player?.uuid) return null;
+		return { uuid: player.uuid, name: player.name };
+	} catch {
+		return null;
 	}
 };

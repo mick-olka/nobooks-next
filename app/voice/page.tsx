@@ -5,7 +5,9 @@ export default function VoicePage() {
 	return (
 		<PageTransitionWrapper>
 			<div className="hero min-h-[calc(100vh-64px)] bg-black">
+				{/* The client lives on another domain, so the frame has to grant it the mic. */}
 				<iframe
+					allow="microphone; autoplay"
 					height="100%"
 					id="no-boobs-voice"
 					src={constants.VOICE_URL}

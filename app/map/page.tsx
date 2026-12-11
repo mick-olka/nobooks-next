@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import { PageTransitionWrapper } from "../components";
 import { constants } from "../utils";
+
+export const metadata: Metadata = {
+	title: "Карта",
+};
 
 export default function MapPage() {
 	return (

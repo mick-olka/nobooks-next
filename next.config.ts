@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
 			{
 				hostname: "cdn.discordapp.com",
 			},
+			// Build screenshots for the awards and the home page showcase.
+			{
+				protocol: "https",
+				hostname: "cloud.noboobs.world",
+				pathname: "/public.php/dav/files/**",
+			},
 		],
 	},
 	async headers() {

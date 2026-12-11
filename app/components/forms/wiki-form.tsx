@@ -1,28 +1,54 @@
 "use client";
 
-import { useState } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { useState, useTransition } from "react";
+import toast from "react-hot-toast";
+import {
+	canHaveOwners,
+	editorDisplayName,
+	parseEditorList,
+} from "@/app/auth/page-access";
 import { SafeMarkdown } from "@/app/components/ui";
+import type { ActionError } from "@/app/lib/errors";
 import type { WikiPage, WikiPageFormData } from "@/app/types";
 
 export const WikiPageForm = ({
 	handleSubmitAction,
 	pageData,
+	canEditEditors = false,
 }: {
-	handleSubmitAction: (formData: WikiPageFormData) => void;
+	handleSubmitAction: (
+		formData: WikiPageFormData,
+	) => Promise<ActionError | undefined>;
 	pageData: WikiPage;
+	canEditEditors?: boolean;
 }) => {
 	const [content, setContent] = useState(pageData.content);
 	const [title, setTitle] = useState(pageData.title);
 	const [urlName, setUrlName] = useState(pageData.url_name);
+	const [editors, setEditors] = useState(
+		(pageData.editors ?? []).map(editorDisplayName).join("\n"),
+	);
+	const [pending, startTransition] = useTransition();
+	const showEditors = canEditEditors && canHaveOwners(pageData.type);
 
 	const handleSubmit = () => {
-		handleSubmitAction({
-			title,
-			content,
-			id: pageData.id,
-			userId: pageData.last_modified_by,
-			url_name: urlName,
-			type: pageData.type,
+		startTransition(async () => {
+			try {
+				const result = await handleSubmitAction({
+					title,
+					content,
+					id: pageData.id,
+					userId: pageData.last_modified_by,
+					url_name: urlName,
+					type: pageData.type,
+					...(showEditors && { editors: parseEditorList(editors) }),
+				});
+				if (result) toast.error(result.error);
+			} catch (err) {
+				unstable_rethrow(err);
+				toast.error("Не вдалося зберегти сторінку");
+			}
 		});
 	};
 
@@ -53,6 +79,23 @@ export const WikiPageForm = ({
 				</div>
 			</div>
 
+			{showEditors && (
+				<label className="flex max-w-xs flex-col gap-1">
+					<span>Редактори</span>
+					<textarea
+						name="editors"
+						value={editors}
+						onChange={(e) => setEditors(e.target.value)}
+						placeholder="Нік у Minecraft (або Discord ID), по одному в рядку"
+						className="textarea textarea-bordered min-h-20"
+					/>
+					<span className="text-sm text-base-content/70">
+						Ці гравці зможуть міняти назву й текст сторінки (прив'язуються за
+						UUID і Discord ID).
+					</span>
+				</label>
+			)}
+
 			<div className="flex flex-col md:flex-row gap-4 h-full">
 				<textarea
 					className="min-h-[300px] p-2 border rounded w-full md:w-1/2"
@@ -67,8 +110,13 @@ export const WikiPageForm = ({
 				</div>
 			</div>
 
-			<button className="btn btn-primary" type="button" onClick={handleSubmit}>
-				Зберегти
+			<button
+				className="btn btn-primary"
+				type="button"
+				disabled={pending}
+				onClick={handleSubmit}
+			>
+				{pending ? "Зберігаю…" : "Зберегти"}
 			</button>
 		</div>
 	);

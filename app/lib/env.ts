@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AppError } from "./errors";
+import { SEASON_SETTINGS } from "./season";
 
 const schema = z.object({
 	NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
@@ -8,6 +9,7 @@ const schema = z.object({
 	NEXT_PUBLIC_STATS_URL: z.string().url().optional(),
 	SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
 	CRON_SECRET: z.string().min(1).optional(),
+	SITE_SEASON: z.enum(SEASON_SETTINGS).optional(),
 });
 
 export type Env = z.infer<typeof schema>;

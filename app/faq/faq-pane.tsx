@@ -1,54 +1,45 @@
 "use client";
 
+import { useEffect } from "react";
 import { SafeMarkdown } from "../components";
-import { useFeaturesList } from "../utils/hooks/use-features-list";
-import { useSectionsWithHash } from "../utils/hooks/use-hash-link";
+import type { FaqItem } from "./parse";
 
-export const FaqPane = ({ featuresData }: { featuresData: string[] }) => {
-	const features = useFeaturesList(featuresData);
-	const { openSection, handleSectionToggle } = useSectionsWithHash();
+/**
+ * Native <details> accordion. The URL hash is updated with replaceState,
+ * which (unlike assigning location.hash) does not scroll the page.
+ */
+export const FaqPane = ({ items }: { items: FaqItem[] }) => {
+	useEffect(() => {
+		const id = decodeURIComponent(window.location.hash.slice(1)).trim();
+		const target = id ? document.getElementById(id) : null;
+		if (target instanceof HTMLDetailsElement) {
+			target.open = true;
+			target.scrollIntoView({ block: "start" });
+		}
+	}, []);
 
 	return (
-		<>
-			{features.map((section) => (
-				<div key={section.id} className="mb-8" id={section.id}>
-					<details
-						className="cursor-pointer group"
-						open={section.id === openSection}
-						onToggle={(e) =>
-							handleSectionToggle(section.id, e.currentTarget.open)
+		<div className="space-y-3">
+			{items.map((item) => (
+				<details
+					key={item.id}
+					id={item.id}
+					name="faq"
+					className="collapse collapse-arrow scroll-mt-24 rounded-box border border-base-content/5 bg-base-100"
+					onToggle={(event) => {
+						if (event.currentTarget.open) {
+							history.replaceState(null, "", `#${item.id}`);
 						}
-					>
-						<summary className="text-2xl font-semibold mb-4 list-none">
-							<span className="flex items-center">
-								<svg
-									className="w-6 h-6 mr-2 transition-transform duration-300 group-open:rotate-90"
-									fill="none"
-									stroke="currentColor"
-									viewBox="0 0 24 24"
-									xmlns="http://www.w3.org/2000/svg"
-								>
-									<title>Arrow icon</title>
-									<path
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										strokeWidth="2"
-										d="M9 5l7 7-7 7"
-									/>
-								</svg>
-								<div className="markdown">
-									<SafeMarkdown>{section.title}</SafeMarkdown>
-								</div>
-							</span>
-						</summary>
-						<div className="mt-2 pl-4 overflow-hidden transition-all duration-300 max-h-0 group-open:max-h-[2600px]">
-							<div className="markdown">
-								<SafeMarkdown>{section.content}</SafeMarkdown>
-							</div>
-						</div>
-					</details>
-				</div>
+					}}
+				>
+					<summary className="collapse-title text-lg font-semibold">
+						{item.question}
+					</summary>
+					<div className="collapse-content markdown">
+						<SafeMarkdown>{item.answer}</SafeMarkdown>
+					</div>
+				</details>
 			))}
-		</>
+		</div>
 	);
 };

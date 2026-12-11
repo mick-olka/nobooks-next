@@ -17,6 +17,8 @@ export type WikiPage = {
 	created_by: string;
 	last_modified_by: string;
 	type: WikiPageType;
+	/** Minecraft nicknames that may edit this page (settlements only). */
+	editors?: string[];
 };
 
 export type WikiPageDTO = {
@@ -26,6 +28,7 @@ export type WikiPageDTO = {
 	last_modified_by?: string;
 	url_name: string;
 	type: WikiPageType;
+	editors?: string[];
 };
 
 export type WikiPageFormData = {
@@ -35,6 +38,7 @@ export type WikiPageFormData = {
 	userId: string;
 	url_name: string;
 	type: WikiPageType;
+	editors?: string[];
 };
 
 export type Feature = {

@@ -57,6 +57,15 @@ export default function CategoryCard({
 		);
 	}
 
+	const hasMultiMedia = category.nominees.some((n) => {
+		const videos = (n.videos ?? []).filter(Boolean);
+		if (videos.length > 0) return videos.length > 1;
+		const images = new Set<string>();
+		if (n.image) images.add(n.image);
+		for (const url of n.images ?? []) if (url) images.add(url);
+		return images.size > 1;
+	});
+
 	return (
 		<section
 			id={category.id}
@@ -93,6 +102,7 @@ export default function CategoryCard({
 						isSelf={isSelfNominee(category, n, user)}
 						isPending={busy && pending?.nomineeId === n.id}
 						disabled={busy}
+						reserveThumbStrip={hasMultiMedia}
 						onVote={() => onVote(category.id, n.id)}
 					/>
 				))}
